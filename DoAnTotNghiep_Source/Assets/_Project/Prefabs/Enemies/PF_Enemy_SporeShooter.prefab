@@ -1,0 +1,382 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &641641490189447413
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3021320903216999362}
+  - component: {fileID: 2335550731602015396}
+  - component: {fileID: 7402638833167543266}
+  - component: {fileID: 3398873167793555446}
+  - component: {fileID: 7444737637909171139}
+  - component: {fileID: 7429332932990746450}
+  - component: {fileID: 6490766816739495445}
+  - component: {fileID: 747068516521626733}
+  - component: {fileID: 5386604497476581675}
+  m_Layer: 7
+  m_Name: PF_Enemy_SporeShooter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3021320903216999362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5023407507847337663}
+  - {fileID: 2773344337751438192}
+  - {fileID: 8124840514941664578}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!195 &2335550731602015396
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 0
+  m_AgentTypeID: 0
+  m_Radius: 0.45
+  m_Speed: 2.6
+  m_Acceleration: 24
+  avoidancePriority: 50
+  m_AngularSpeed: 720
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 2
+--- !u!114 &7402638833167543266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ba33ce7dee06f54284bbd99dffa3511, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Combat.Health
+  _maxHealth: 40
+  _armor: 0
+  _team: 2
+--- !u!114 &3398873167793555446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 906699f7674b50f4fb02492de9665ea6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Combat.Knockback
+  _resistance: 0
+  _damping: 10
+--- !u!114 &7444737637909171139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a37408145bc631429be02be1cbab0dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Enemies.Perception
+  _detectionRadius: 10
+  _loseRadiusMultiplier: 1.6
+  _eyeHeight: 0.7
+  _reselectInterval: 1
+  _aggroDecayTime: 4
+--- !u!114 &7429332932990746450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d58e8adfdadebf469b1fa86e4074a4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Enemies.EnemyBrain
+  _definition: {fileID: 11400000, guid: 16cffafe509f9274da79f2e52dd32015, type: 2}
+  _thinkInterval: 0.1
+  _spawnDuration: 0.8
+  _patrolRadius: 3
+  _patrolSpeedFactor: 0.45
+  _despawnDelay: 0.7
+  _stunImmunity: 2
+  _turnSpeed: 540
+  _spawnVfx: {fileID: 238489199388667168, guid: 735190dc5abccea40835d26d0b0aa2ae, type: 3}
+  _deathVfx: {fileID: 238489199388667168, guid: 735190dc5abccea40835d26d0b0aa2ae, type: 3}
+--- !u!114 &6490766816739495445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03c364493928307429bb8efa2862f3fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Feedback.HitFlash
+  _renderers: []
+  _flashColor: {r: 3, g: 3, b: 3, a: 1}
+  _duration: 0.1
+--- !u!114 &747068516521626733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 540b2296f0bbea740aa5dcb904ea29ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Enemies.EnemyVisual
+  _root: {fileID: 5023407507847337663}
+  _hopHeight: 0.03
+  _hopFrequency: 2.4
+  _idleBreath: 0.04
+  _referenceSpeed: 3.5
+  _telegraphScale: {x: 0.18, y: 0.12, z: 0.18}
+  _hitSquash: 0.18
+  _hitDuration: 0.14
+--- !u!114 &5386604497476581675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641641490189447413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 404ff35adfd59f94090e35f26c112552, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Enemies.Attacks.SporeVolleyAttack
+  _projectilePrefab: {fileID: 3834345863372800834, guid: 15762818515644042a52d8f79ac74e20, type: 3}
+  _muzzle: {fileID: 8124840514941664578}
+  _count: 3
+  _spreadAngle: 18
+  _windup: 0.6
+  _recover: 0.35
+  _projectileSpeed: 6
+  _projectileRange: 10
+  _knockback: 3
+--- !u!1 &2482647959673326346
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8124840514941664578}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8124840514941664578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2482647959673326346}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.35, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3021320903216999362}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2855032507200787432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2773344337751438192}
+  - component: {fileID: 7251939356078339331}
+  - component: {fileID: 4767935085680224500}
+  m_Layer: 9
+  m_Name: Hurtbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2773344337751438192
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2855032507200787432}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3021320903216999362}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &7251939356078339331
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2855032507200787432}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.55
+  m_Center: {x: 0, y: 0.6, z: 0}
+--- !u!114 &4767935085680224500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2855032507200787432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83461ac50ce464f439c4f322a13bf026, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Combat.Hurtbox
+  _health: {fileID: 0}
+--- !u!1 &4309556737384900917
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5023407507847337663}
+  m_Layer: 0
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5023407507847337663
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4309556737384900917}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2965637808580602508}
+  m_Father: {fileID: 3021320903216999362}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3360449081797725543
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5023407507847337663}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+--- !u!4 &2965637808580602508 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 40bbedf38f4b2a54daa0bb6610370c99, type: 3}
+  m_PrefabInstance: {fileID: 3360449081797725543}
+  m_PrefabAsset: {fileID: 0}

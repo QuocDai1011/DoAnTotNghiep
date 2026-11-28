@@ -1,0 +1,25 @@
+{
+    "name": "MushroomHollow.Editor",
+    "rootNamespace": "MushroomHollow.Editor",
+    "references": [
+        "MushroomHollow.Data",
+        "MushroomHollow.Core",
+        "MushroomHollow.Gameplay",
+        "MushroomHollow.Network",
+        "MushroomHollow.UI",
+        "Unity.AI.Navigation",
+        "Unity.AI.Navigation.Editor",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

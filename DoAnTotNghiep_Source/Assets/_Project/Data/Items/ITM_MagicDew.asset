@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_MagicDew
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.magic_dew
+  _nameKey: item.magic_dew
+  _displayName: "Gi\u1ECDt S\u01B0\u01A1ng Ma Thu\u1EADt"
+  _description: "H\u1ED3i 2 m\xE1u m\u1ED7i khi h\u1EA1 qu\xE1i (+2 m\u1ED7i l\u1EA7n
+    nh\u1EB7t th\xEAm)."
+  _rarity: 1
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561941968984998022
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561941968984998022
+      type: {class: OnKillHealEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Heal: 2
+        PerExtraStack: 2

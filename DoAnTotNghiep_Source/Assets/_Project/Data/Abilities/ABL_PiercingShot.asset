@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d0c9127f5f076645874a398b9ee27d3, type: 3}
+  m_Name: ABL_PiercingShot
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Archer.PiercingShotAbility
+  _id: ability.piercing_shot
+  _nameKey: ability.piercing_shot
+  _displayName: "T\xEAn Xuy\xEAn"
+  _slot: 1
+  _cooldown: 4
+  _charges: 1
+  _energyCost: 0
+  _cooldownAfterEnd: 1
+  _blocksPrimary: 1
+  _isDash: 0
+  _invulnerableTime: 0.2
+  _splitSpread: 50
+  _splitRange: 10
+  _splitDamageMultiplier: 1
+  _chargeTime: 0.8
+  _damageMultiplier: 3
+  _speed: 34
+  _range: 18
+  _radius: 0.45
+  _moveSpeedWhileCharging: 0.4
+  _arrowPrefab: {fileID: 7025494563037285947, guid: b34969b2dd146bd48be7310fed624d4e, type: 3}

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9da19e24753a0fb45a6a2b620f15505a, type: 3}
+  m_Name: ABL_MushroomShield
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Swordsman.MushroomShieldAbility
+  _id: ability.mushroom_shield
+  _nameKey: ability.mushroom_shield
+  _displayName: "Khi\xEAn M\u0169 N\u1EA5m"
+  _slot: 1
+  _cooldown: 6
+  _charges: 1
+  _energyCost: 0
+  _cooldownAfterEnd: 1
+  _blocksPrimary: 1
+  _isDash: 0
+  _invulnerableTime: 0.2
+  _moveSpeedWhileBlocking: 0.5

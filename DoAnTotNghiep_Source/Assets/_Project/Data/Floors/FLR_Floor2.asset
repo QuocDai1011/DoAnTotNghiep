@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 481d591caaa190e408b3515ab7820213, type: 3}
+  m_Name: FLR_Floor2
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.FloorConfig
+  _id: floor.2
+  _mainMin: 6
+  _mainMax: 7
+  _branchCount: 3
+  _branchMin: 1
+  _branchMax: 2
+  _totalMin: 10
+  _totalMax: 12
+  _eliteMinBeforeBoss: 1
+  _eliteMaxBeforeBoss: 2
+  _guaranteedShop: 1
+  _leafWeights:
+  - Type: 4
+    Weight: 45
+  - Type: 7
+    Weight: 30
+  - Type: 6
+    Weight: 25
+  _maxAttempts: 10
+  _cellSize: 30
+  _templates:
+  - {fileID: 11400000, guid: cfeff50585b6652489f609417d80841e, type: 2}
+  - {fileID: 11400000, guid: e48ba2560103e8c4aba23c67e0020f4d, type: 2}
+  - {fileID: 11400000, guid: f17b4f92d2f9f2b4589fea8a55083af7, type: 2}
+  - {fileID: 11400000, guid: 3c9fbec4e7082e541b9851876c2e0c29, type: 2}
+  - {fileID: 11400000, guid: b7adffb094cc80b4792ff696c8b6bdc5, type: 2}
+  - {fileID: 11400000, guid: 3a4309e16aa928643b3b8fcafaffa9f3, type: 2}
+  - {fileID: 11400000, guid: 798bd667989130c4e890a2916f1a2a9a, type: 2}
+  - {fileID: 11400000, guid: 79324f21ad1e1e9408ef69d021aeed8b, type: 2}
+  - {fileID: 11400000, guid: fcef7410f1c3f3344a260343a9d28c1a, type: 2}
+  - {fileID: 11400000, guid: 5c24eb213d2eee642ad27b4d21278b4c, type: 2}
+  - {fileID: 11400000, guid: 358c8926b53fa344cab276a4c94d6b83, type: 2}
+  - {fileID: 11400000, guid: bb5ac66b79ce53a4086fdcbcd8b0fb12, type: 2}
+  - {fileID: 11400000, guid: 88531e93c3c11b145bf68cbf66f7a4b3, type: 2}
+  - {fileID: 11400000, guid: 3260d7764b2dc2c44a2c685b6660fe30, type: 2}
+  - {fileID: 11400000, guid: 0481f533d23253c4cbf57cf08493deb2, type: 2}
+  - {fileID: 11400000, guid: 435ae99015ca67e4c91b7c021afe9570, type: 2}
+  _enemies:
+  - {fileID: 11400000, guid: a75c98fef5f2fd74fa4b2bda763c7ea1, type: 2}
+  - {fileID: 11400000, guid: 67956cff4253aa944a452b37a6a796d8, type: 2}
+  - {fileID: 11400000, guid: 64f1396a73aae2642bae7ad27a97a5f7, type: 2}
+  _waveBudget: 13
+  _maxRangedPerWave: 2
+  _maxSupportPerWave: 1
+  _enemyHealthMultiplier: 1.6
+  _enemyDamageMultiplier: 1.3
+  _displayName: "Hang Pha L\xEA"
+  _corridorFloor: {fileID: 2100000, guid: 4c52a577a18c66f4684fdaa3bea0681b, type: 2}
+  _corridorWall: {fileID: 2100000, guid: b3286f2030624424982c2f16f0b1985a, type: 2}
+  _overrideLighting: 1
+  _sunColor: {r: 0.62, g: 0.7, b: 1, a: 1}
+  _sunIntensity: 0.75
+  _ambientColor: {r: 0.2, g: 0.22, b: 0.36, a: 1}

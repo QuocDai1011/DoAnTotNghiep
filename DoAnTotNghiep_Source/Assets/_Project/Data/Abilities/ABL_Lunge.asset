@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88ba762fa03ead4fa28bf6a50d87c25, type: 3}
+  m_Name: ABL_Lunge
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Swordsman.LungeAbility
+  _id: ability.lunge
+  _nameKey: ability.lunge
+  _displayName: "Lao T\u1EDBi"
+  _slot: 2
+  _cooldown: 3
+  _charges: 1
+  _energyCost: 0
+  _cooldownAfterEnd: 0
+  _blocksPrimary: 1
+  _isDash: 1
+  _invulnerableTime: 0.2
+  _distance: 5
+  _duration: 0.18
+  _stun: 0.5
+  _contactRadius: 1.1
+  _fireTrailZone: {fileID: 5659107150325933581, guid: fba76159ab5cb1446af01c3084ad1170, type: 3}
+  _fireTrailLifetime: 2
+  _fireTrailSpacing: 1.2

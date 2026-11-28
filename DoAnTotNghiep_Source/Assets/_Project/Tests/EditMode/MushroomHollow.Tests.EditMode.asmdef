@@ -1,0 +1,26 @@
+{
+    "name": "MushroomHollow.Tests.EditMode",
+    "rootNamespace": "MushroomHollow.Tests.EditMode",
+    "references": [
+        "MushroomHollow.Data",
+        "MushroomHollow.Core",
+        "MushroomHollow.Gameplay",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

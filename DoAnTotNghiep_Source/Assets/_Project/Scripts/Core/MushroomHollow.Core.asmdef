@@ -1,0 +1,16 @@
+{
+    "name": "MushroomHollow.Core",
+    "rootNamespace": "MushroomHollow.Core",
+    "references": [
+        "MushroomHollow.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

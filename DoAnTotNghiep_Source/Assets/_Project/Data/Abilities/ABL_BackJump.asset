@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c46fd43f780a8a49a1046cbdd09b0a4, type: 3}
+  m_Name: ABL_BackJump
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Archer.BackJumpAbility
+  _id: ability.back_jump
+  _nameKey: ability.back_jump
+  _displayName: "Nh\u1EA3y L\xF9i"
+  _slot: 2
+  _cooldown: 4
+  _charges: 1
+  _energyCost: 0
+  _cooldownAfterEnd: 0
+  _blocksPrimary: 1
+  _isDash: 1
+  _invulnerableTime: 0.2
+  _distance: 5
+  _duration: 0.25
+  _trapPrefab: {fileID: 5659107150325933581, guid: fba76159ab5cb1446af01c3084ad1170, type: 3}
+  _trapRadius: 1.2
+  _trapLifetime: 4
+  _rootDuration: 1.5

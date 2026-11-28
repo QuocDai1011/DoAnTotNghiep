@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14919e8b46cb69545aff43104652b859, type: 3}
+  m_Name: ABL_GroundSlam
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Swordsman.GroundSlamAbility
+  _id: ability.ground_slam
+  _nameKey: ability.ground_slam
+  _displayName: "\u0110\u1EA1i Ch\u1EA5n"
+  _slot: 3
+  _cooldown: 0
+  _charges: 1
+  _energyCost: 100
+  _cooldownAfterEnd: 0
+  _blocksPrimary: 1
+  _isDash: 0
+  _invulnerableTime: 0.2
+  _windup: 0.35
+  _recovery: 0.3
+  _radius: 2
+  _damageMultiplier: 2.5
+  _knockback: 9
+  _tauntDuration: 4
+  _impactVfx: {fileID: 238489199388667168, guid: 735190dc5abccea40835d26d0b0aa2ae, type: 3}
+  _shockwaveZone: {fileID: 5659107150325933581, guid: fba76159ab5cb1446af01c3084ad1170, type: 3}

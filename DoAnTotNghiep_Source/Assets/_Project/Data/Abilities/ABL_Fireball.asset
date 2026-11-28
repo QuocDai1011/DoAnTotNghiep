@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f837e6aa11902e4bb66d8cf424775dc, type: 3}
+  m_Name: ABL_Fireball
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Abilities.Mage.FireballAbility
+  _id: ability.fireball
+  _nameKey: ability.fireball
+  _displayName: "C\u1EA7u L\u1EEDa N\u1EA5m"
+  _slot: 1
+  _cooldown: 0
+  _charges: 1
+  _energyCost: 25
+  _cooldownAfterEnd: 0
+  _blocksPrimary: 1
+  _isDash: 0
+  _invulnerableTime: 0.2
+  _fireballPrefab: {fileID: 7709659199238384263, guid: 0f2904cd0b8c7194f9079bfef9d03498, type: 3}
+  _castTime: 0.25
+  _speed: 16
+  _maxRange: 10
+  _radius: 1.5
+  _damageMultiplier: 1.8
+  _burnDuration: 3
+  _explosionVfx: {fileID: 238489199388667168, guid: 735190dc5abccea40835d26d0b0aa2ae, type: 3}
+  _flashZone: {fileID: 5659107150325933581, guid: fba76159ab5cb1446af01c3084ad1170, type: 3}
+  _bounceRange: 5

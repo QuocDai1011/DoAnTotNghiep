@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b46b24026ed06e243972ef08bc8adf1d, type: 3}
+  m_Name: GameDatabase
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.GameDatabase
+  _items:
+  - {fileID: 11400000, guid: 0387aeeb3abf71e48be6d3816ffc6e5c, type: 2}
+  - {fileID: 11400000, guid: 2481b4f502d5012478e63e44cbac5f8a, type: 2}
+  - {fileID: 11400000, guid: c5583285fa3122c4b9a60fafe795b15b, type: 2}
+  - {fileID: 11400000, guid: 659b195df5293264fb985694ca9a7355, type: 2}
+  - {fileID: 11400000, guid: 15332468321d99845952d95a491dca4a, type: 2}
+  - {fileID: 11400000, guid: 39961bd73ec04d344b4dfb1673c2089f, type: 2}
+  - {fileID: 11400000, guid: 3e2d16d16fd61c543870076e5ebd34f1, type: 2}
+  - {fileID: 11400000, guid: 551005f1288f4b540a0198a93dd900af, type: 2}
+  - {fileID: 11400000, guid: f20ff6253c7b01548a16eadc56e4f861, type: 2}
+  - {fileID: 11400000, guid: bb7bedc5025bec84cbf849b1cfb63137, type: 2}
+  - {fileID: 11400000, guid: e923d90df18300e4e929d63981f0ab8c, type: 2}
+  - {fileID: 11400000, guid: f719e98b65b33be44beb64da12a96b41, type: 2}
+  _boons:
+  - {fileID: 11400000, guid: 4cbc0bc6a9776de42a09ed865aa0f4cd, type: 2}
+  - {fileID: 11400000, guid: b99cfebd04ae48641ba35c8848bc9153, type: 2}
+  - {fileID: 11400000, guid: 9fbdbba3d544c0f469d872957c1a1d30, type: 2}
+  - {fileID: 11400000, guid: 126491a722dbd1945aa3c17ea36f9a64, type: 2}
+  - {fileID: 11400000, guid: 6d65860d1dc46b44293da8e2aa46259e, type: 2}
+  - {fileID: 11400000, guid: 4ebf48fd68899d345af31877d5cd3305, type: 2}
+  _classes:
+  - {fileID: 11400000, guid: 67331e114e349604698b17e6b3895971, type: 2}
+  - {fileID: 11400000, guid: 83c93f44ec0728040b63e8485c32be16, type: 2}
+  - {fileID: 11400000, guid: 993fddf427f5081428da045a439cc6d6, type: 2}
+  _enemies:
+  - {fileID: 11400000, guid: a75c98fef5f2fd74fa4b2bda763c7ea1, type: 2}
+  - {fileID: 11400000, guid: f056aaf523e05fa44afe58dde6c0408b, type: 2}
+  - {fileID: 11400000, guid: 67956cff4253aa944a452b37a6a796d8, type: 2}
+  - {fileID: 11400000, guid: 64f1396a73aae2642bae7ad27a97a5f7, type: 2}
+  - {fileID: 11400000, guid: 49f747a892f11b2449b30e7f70d666c1, type: 2}
+  - {fileID: 11400000, guid: d0b3902bf24386946b8e137bb1a8920a, type: 2}
+  - {fileID: 11400000, guid: 16cffafe509f9274da79f2e52dd32015, type: 2}
+  _abilities:
+  - {fileID: 11400000, guid: ae72162065301844988653ce330e3095, type: 2}
+  - {fileID: 11400000, guid: 78f5a3ed0079a9e4abff51461f55bf00, type: 2}
+  - {fileID: 11400000, guid: 35b2281fe41890f45a87c802b88ba94e, type: 2}
+  - {fileID: 11400000, guid: c776476852d4806418bf800f27491b84, type: 2}
+  - {fileID: 11400000, guid: 088636b2dd300ca4ea268f750a0076d1, type: 2}
+  - {fileID: 11400000, guid: 62ba36ead793a4844aef2ba9f21cc550, type: 2}
+  - {fileID: 11400000, guid: 0da8d0d1f7113a24c9a05c2a73b4f060, type: 2}
+  - {fileID: 11400000, guid: 8068704ae46ef244d807a9ecc5545c18, type: 2}
+  - {fileID: 11400000, guid: 162b7139a26967a4b889b77bcb99ef7f, type: 2}

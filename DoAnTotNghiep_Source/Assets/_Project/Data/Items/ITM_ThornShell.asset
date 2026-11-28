@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_ThornShell
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.thorn_shell
+  _nameKey: item.thorn_shell
+  _displayName: "V\u1ECF \u1ED0c Gai"
+  _description: "Ph\u1EA3n 20% s\xE1t th\u01B0\u01A1ng c\u1EADn chi\u1EBFn nh\u1EADn
+    v\xE0o (+20% m\u1ED7i l\u1EA7n nh\u1EB7t th\xEAm)."
+  _rarity: 1
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561941968984998024
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561941968984998024
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 10
+        Amount: 0.2
+        PerExtraStack: 0.2

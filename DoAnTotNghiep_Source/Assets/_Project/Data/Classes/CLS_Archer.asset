@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c80414af74e7b64a881c647a44ec4f9, type: 3}
+  m_Name: CLS_Archer
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Classes.ClassDefinition
+  _id: class.archer
+  _nameKey: class.archer
+  _displayName: "Cung Th\u1EE7 L\xE1"
+  _maxHealth: 95
+  _armor: 0.05
+  _moveSpeed: 6
+  _baseDamage: 12
+  _attacksPerSecond: 2.5
+  _critChance: 0.1
+  _critMultiplier: 2
+  _energy: 1
+  _maxEnergy: 100
+  _primary: 1
+  _secondary: {fileID: 11400000, guid: 162b7139a26967a4b889b77bcb99ef7f, type: 2}
+  _dash: {fileID: 11400000, guid: 78f5a3ed0079a9e4abff51461f55bf00, type: 2}
+  _special: {fileID: 11400000, guid: ae72162065301844988653ce330e3095, type: 2}
+  _passive: 1
+  _modelPrefab: {fileID: 1485443527349204191, guid: 77950985d9b360243b3236ed768f23f0, type: 3}

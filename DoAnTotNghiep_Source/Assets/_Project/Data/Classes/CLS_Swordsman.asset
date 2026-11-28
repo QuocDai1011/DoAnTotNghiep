@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c80414af74e7b64a881c647a44ec4f9, type: 3}
+  m_Name: CLS_Swordsman
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Classes.ClassDefinition
+  _id: class.swordsman
+  _nameKey: class.swordsman
+  _displayName: "Ki\u1EBFm S\u0129 N\u1EA5m"
+  _maxHealth: 140
+  _armor: 0.15
+  _moveSpeed: 5
+  _baseDamage: 18
+  _attacksPerSecond: 1.6
+  _critChance: 0.05
+  _critMultiplier: 1.5
+  _energy: 0
+  _maxEnergy: 100
+  _primary: 0
+  _secondary: {fileID: 11400000, guid: 8068704ae46ef244d807a9ecc5545c18, type: 2}
+  _dash: {fileID: 11400000, guid: 0da8d0d1f7113a24c9a05c2a73b4f060, type: 2}
+  _special: {fileID: 11400000, guid: 088636b2dd300ca4ea268f750a0076d1, type: 2}
+  _passive: 0
+  _modelPrefab: {fileID: 263600908903076421, guid: 15236dea1b4990845860a3c53e9bbdcc, type: 3}

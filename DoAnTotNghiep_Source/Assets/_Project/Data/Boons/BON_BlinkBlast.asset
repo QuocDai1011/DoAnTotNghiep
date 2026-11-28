@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc997275b61af5149a6e0e98d6401b31, type: 3}
+  m_Name: BON_BlinkBlast
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Boons.BoonDefinition
+  _id: boon.blink_blast
+  _nameKey: boon.blink_blast
+  _displayName: "D\u1ECBch Chuy\u1EC3n N\u1ED5"
+  _descriptionLevel1: "D\u1ECBch Chuy\u1EC3n g\xE2y n\u1ED5 100% s\xE1t th\u01B0\u01A1ng
+    t\u1EA1i \u0111i\u1EC3m \u0111\u1EBFn."
+  _descriptionLevel2: "C\u1EA5p 2: N\u1ED5 150% s\xE1t th\u01B0\u01A1ng v\xE0 \u0111\u1ED1t
+    ch\xE1y 3 s."
+  _icon: {fileID: 0}
+  _class: {fileID: 11400000, guid: 83c93f44ec0728040b63e8485c32be16, type: 2}
+  _ability: {fileID: 11400000, guid: 35b2281fe41890f45a87c802b88ba94e, type: 2}
+  _values:
+  - Key: 6
+    Mode: 0
+    Level1: 1
+    Level2: 1.5
+  - Key: 7
+    Mode: 0
+    Level1: 0
+    Level2: 3

@@ -1,0 +1,23 @@
+{
+    "name": "MushroomHollow.UI",
+    "rootNamespace": "MushroomHollow.UI",
+    "references": [
+        "MushroomHollow.Data",
+        "MushroomHollow.Core",
+        "MushroomHollow.Gameplay",
+        "MushroomHollow.Network",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

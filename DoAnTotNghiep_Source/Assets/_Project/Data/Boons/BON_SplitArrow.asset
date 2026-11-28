@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc997275b61af5149a6e0e98d6401b31, type: 3}
+  m_Name: BON_SplitArrow
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Boons.BoonDefinition
+  _id: boon.split_arrow
+  _nameKey: boon.split_arrow
+  _displayName: "T\xEAn T\xE1ch"
+  _descriptionLevel1: "T\xEAn Xuy\xEAn tr\xFAng t\u01B0\u1EDDng th\xEC t\xE1ch th\xE0nh
+    3 m\u0169i b\u1EADt ng\u01B0\u1EE3c l\u1EA1i."
+  _descriptionLevel2: "C\u1EA5p 2: T\xE1ch th\xE0nh 5 m\u0169i."
+  _icon: {fileID: 0}
+  _class: {fileID: 11400000, guid: 67331e114e349604698b17e6b3895971, type: 2}
+  _ability: {fileID: 11400000, guid: 162b7139a26967a4b889b77bcb99ef7f, type: 2}
+  _values:
+  - Key: 3
+    Mode: 0
+    Level1: 3
+    Level2: 5

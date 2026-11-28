@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 481d591caaa190e408b3515ab7820213, type: 3}
+  m_Name: FLR_Floor1
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.FloorConfig
+  _id: floor.1
+  _mainMin: 6
+  _mainMax: 7
+  _branchCount: 3
+  _branchMin: 1
+  _branchMax: 2
+  _totalMin: 10
+  _totalMax: 12
+  _eliteMinBeforeBoss: 1
+  _eliteMaxBeforeBoss: 2
+  _guaranteedShop: 1
+  _leafWeights:
+  - Type: 4
+    Weight: 45
+  - Type: 7
+    Weight: 30
+  - Type: 6
+    Weight: 25
+  _maxAttempts: 10
+  _cellSize: 30
+  _templates:
+  - {fileID: 11400000, guid: 8f46a3c2d6434e444ab003ce072f90a6, type: 2}
+  - {fileID: 11400000, guid: ea249c8cca956ef4fa6d19583de5fa6b, type: 2}
+  - {fileID: 11400000, guid: f4d353c7940b4724bbc2b25617813864, type: 2}
+  - {fileID: 11400000, guid: 87d1e9a9bfc52364a863e207915c3eb3, type: 2}
+  - {fileID: 11400000, guid: 0b73d386974bf8c4fb78809253162b61, type: 2}
+  - {fileID: 11400000, guid: cbdceb067b694fc4d9cd502e5782318a, type: 2}
+  - {fileID: 11400000, guid: 964881dfc4a17184599d44607c3e6d79, type: 2}
+  - {fileID: 11400000, guid: cd2e1f1ef48f66e4a97f6a0c173f8f76, type: 2}
+  - {fileID: 11400000, guid: 26aba6ca834aa564da9493a484dd7d0f, type: 2}
+  - {fileID: 11400000, guid: 929fbf0dcecc9da4eaf6ba8791f3ef19, type: 2}
+  - {fileID: 11400000, guid: 194527b5dd128c5419fe257d86fefdd5, type: 2}
+  _enemies:
+  - {fileID: 11400000, guid: 49f747a892f11b2449b30e7f70d666c1, type: 2}
+  - {fileID: 11400000, guid: 16cffafe509f9274da79f2e52dd32015, type: 2}
+  - {fileID: 11400000, guid: f056aaf523e05fa44afe58dde6c0408b, type: 2}
+  _waveBudget: 10
+  _maxRangedPerWave: 2
+  _maxSupportPerWave: 1
+  _enemyHealthMultiplier: 1
+  _enemyDamageMultiplier: 1
+  _displayName: "R\u1EEBng N\u1EA5m"
+  _corridorFloor: {fileID: 0}
+  _corridorWall: {fileID: 0}
+  _overrideLighting: 0
+  _sunColor: {r: 1, g: 1, b: 1, a: 1}
+  _sunIntensity: 1
+  _ambientColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}

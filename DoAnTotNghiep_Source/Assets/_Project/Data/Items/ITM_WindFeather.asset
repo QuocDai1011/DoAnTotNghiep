@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_WindFeather
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.wind_feather
+  _nameKey: item.wind_feather
+  _displayName: "L\xF4ng V\u0169 Gi\xF3"
+  _description: "+8% t\u1ED1c \u0111\u1ED9 ch\u1EA1y."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561941968984998019
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561941968984998019
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 1
+        Amount: 0.08
+        PerExtraStack: 0.08

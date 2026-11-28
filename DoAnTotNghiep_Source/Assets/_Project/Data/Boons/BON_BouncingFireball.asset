@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc997275b61af5149a6e0e98d6401b31, type: 3}
+  m_Name: BON_BouncingFireball
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Boons.BoonDefinition
+  _id: boon.bouncing_fireball
+  _nameKey: boon.bouncing_fireball
+  _displayName: "C\u1EA7u N\u1EA3y"
+  _descriptionLevel1: "C\u1EA7u L\u1EEDa N\u1EA5m n\u1EA3y th\xEAm 1 l\u1EA7n sau
+    khi n\u1ED5."
+  _descriptionLevel2: "C\u1EA5p 2: N\u1EA3y th\xEAm 2 l\u1EA7n."
+  _icon: {fileID: 0}
+  _class: {fileID: 11400000, guid: 83c93f44ec0728040b63e8485c32be16, type: 2}
+  _ability: {fileID: 11400000, guid: c776476852d4806418bf800f27491b84, type: 2}
+  _values:
+  - Key: 5
+    Mode: 0
+    Level1: 1
+    Level2: 2

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_HaloRing
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.halo_ring
+  _nameKey: item.halo_ring
+  _displayName: "Nh\u1EABn H\xE0o Quang"
+  _description: "Gi\u1EA3m 30% h\u1ED3i chi\xEAu m\u1ECDi k\u1EF9 n\u0103ng."
+  _rarity: 2
+  _icon: {fileID: 0}
+  _maxStacks: 1
+  _effects:
+  - rid: 6561941968984998027
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561941968984998027
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 6
+        Amount: 0.3
+        PerExtraStack: 0

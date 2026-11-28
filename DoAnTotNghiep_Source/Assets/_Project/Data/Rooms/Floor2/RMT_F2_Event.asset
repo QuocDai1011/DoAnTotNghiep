@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15685992f403d044a83258f07f9e92d, type: 3}
+  m_Name: RMT_F2_Event
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.RoomTemplate
+  _id: room.f2.event
+  _type: 7
+  _prefab: {fileID: 6817945986621613699, guid: 7be57d2e55fd13f4b91fd2574f117eb6, type: 3}
+  _size: 12
+  _weight: 1
+  _wavesMin: 0
+  _wavesMax: 0
+  _budgetMultiplier: 1

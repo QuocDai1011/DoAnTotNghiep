@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba2449c1759ff8943ad73e6fd8301c37, type: 3}
+  m_Name: ENM_SlimeMold
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.EnemyDefinition
+  _id: enemy.slime_mold
+  _nameKey: enemy.slime_mold
+  _prefab: {fileID: 3574184462541365419, guid: eecab6c5476e467498478680e58225cb, type: 3}
+  _role: 0
+  _brain: 0
+  _budgetCost: 2
+  _maxHealth: 30
+  _armor: 0
+  _damage: 8
+  _moveSpeed: 3.2
+  _knockbackResistance: 0
+  _detectionRadius: 10
+  _attackRange: 3.5
+  _preferredRange: 0
+  _attackCooldown: 1.1
+  _goldDrop: {x: 1, y: 3}
