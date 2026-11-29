@@ -21,11 +21,13 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _maxStacks: 99
   _effects:
-  - rid: 6561941968984998022
+  - rid: 6561942135781458003
+  _unlockedByDefault: 1
+  _unlockCost: 0
   references:
     version: 2
     RefIds:
-    - rid: 6561941968984998022
+    - rid: 6561942135781458003
       type: {class: OnKillHealEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
       data:
         Heal: 2

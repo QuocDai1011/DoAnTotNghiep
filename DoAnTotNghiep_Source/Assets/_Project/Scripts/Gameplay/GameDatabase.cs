@@ -22,6 +22,8 @@ namespace MushroomHollow.Gameplay
         [SerializeField] private ClassDefinition[] _classes;
         [SerializeField] private EnemyDefinition[] _enemies;
         [SerializeField] private AbilityDefinition[] _abilities;
+        [Header("Hiệu ứng dùng chung (nạp được ở mọi scene)")]
+        [SerializeField] private GameObject _telegraphCircle;
 
         private Dictionary<string, DefinitionBase> _byId;
         private static GameDatabase s_instance;
@@ -33,6 +35,8 @@ namespace MushroomHollow.Gameplay
         public IReadOnlyList<ClassDefinition> Classes => _classes;
         public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
         public IReadOnlyList<AbilityDefinition> Abilities => _abilities;
+        /// <summary>Vòng đỏ báo trước (tinh anh Nổ Tung).</summary>
+        public GameObject TelegraphCircle => _telegraphCircle;
 
         public T Find<T>(string id) where T : DefinitionBase
         {

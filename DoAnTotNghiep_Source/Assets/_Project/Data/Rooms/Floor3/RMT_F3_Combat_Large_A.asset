@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15685992f403d044a83258f07f9e92d, type: 3}
+  m_Name: RMT_F3_Combat_Large_A
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.RoomTemplate
+  _id: room.f3.combat_large_a
+  _type: 1
+  _prefab: {fileID: 2092516123061562844, guid: 6e420d8e8ec8daf46ad4d9cac3cb577c, type: 3}
+  _size: 20
+  _weight: 1
+  _wavesMin: 2
+  _wavesMax: 3
+  _budgetMultiplier: 1

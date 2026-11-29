@@ -25,6 +25,16 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
         private SlimeKingBoss _boss;
 
         public bool IsBusy => _leap != null && _leap.IsRunning;
+        /// <summary>Co-op: máy không phải Master – không tự đi/đánh, vị trí do ảnh chụp phòng đặt.</summary>
+        public bool IsPuppet { get; private set; }
+
+        public void SetPuppet(bool on)
+        {
+            IsPuppet = on;
+            if (_agent == null) _agent = GetComponent<NavMeshAgent>();
+            if (on) { _leap?.Cancel(); if (_agent.enabled) _agent.enabled = false; }
+            else if (!_agent.enabled && gameObject.activeInHierarchy) { _agent.enabled = true; if (_agent.isOnNavMesh) _agent.Warp(transform.position); }
+        }
         public bool Merging => _merging;
         public Hurtbox Hurtbox => _hurtbox;
 
@@ -36,8 +46,8 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             if (_hurtbox == null) _hurtbox = GetComponentInChildren<Hurtbox>();
             _hurtbox.SetHealth(sharedHealth);
             // Prefab để agent tắt sẵn (tạo ra lúc chưa đặt đúng chỗ không báo lỗi NavMesh).
-            if (!_agent.enabled) _agent.enabled = true;
-            if (_agent.isOnNavMesh) _agent.Warp(transform.position);
+            if (!_agent.enabled && !IsPuppet) _agent.enabled = true;
+            if (_agent.enabled && _agent.isOnNavMesh) _agent.Warp(transform.position);
             _agent.speed = _moveSpeed;
             _leap = new BossLeap(transform, _agent, _visual, telegraphPrefab)
             {
@@ -81,7 +91,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
 
         private void Update()
         {
-            if (_leap == null) return;
+            if (_leap == null || IsPuppet) return;
             _leap.Update(Time.deltaTime);
             if (_merging || _leap.IsRunning || _boss == null || !_agent.isOnNavMesh) return;
 

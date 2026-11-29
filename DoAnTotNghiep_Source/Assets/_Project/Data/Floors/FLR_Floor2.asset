@@ -58,6 +58,7 @@ MonoBehaviour:
   _maxSupportPerWave: 1
   _enemyHealthMultiplier: 1.6
   _enemyDamageMultiplier: 1.3
+  _eliteRoomChance: 0.1
   _displayName: "Hang Pha L\xEA"
   _corridorFloor: {fileID: 2100000, guid: 4c52a577a18c66f4684fdaa3bea0681b, type: 2}
   _corridorWall: {fileID: 2100000, guid: b3286f2030624424982c2f16f0b1985a, type: 2}

@@ -7,7 +7,7 @@ Lợi ích:
 - Mọi model dùng chung material, nên SRP Batcher/GPU instancing gộp được draw call (sẽ đo ở T20).
 
 ## Bố cục ảnh
-- Lưới 16 × 16 ô, mỗi ô 16 px. Hiện dùng **51 ô** (T12 thêm quái, boss, pha lê Tầng 2); còn trống 205 ô cho Tầng 2–3, làng và nhân vật nấm.
+- Lưới 16 × 16 ô, mỗi ô 16 px. Hiện dùng **53 ô** (T12–T13 thêm quái, boss, mối nguy Tầng 2–3); còn trống 203 ô cho Tầng 2–3, làng và nhân vật nấm.
 - Ô được sắp theo thứ tự: xám → nâu/cam → vàng → xanh lá → xanh dương → tím/hồng.
 - Danh sách mã màu hex: `art/Palette/palette.json`.
 - Có sẵn 12 **màu chủ đề** cho đồ tự dựng ở Tầng 2–3: pha lê (4 sắc), rễ phát sáng, lõi sáng, rễ tối/rễ, mốc trắng/tím, đỏ nguy hiểm, vàng.

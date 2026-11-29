@@ -137,14 +137,14 @@ namespace MushroomHollow.Editor.Floor2
                 Wall = s_caveWall,
                 Border = CaveBorder,
             };
-            List<RoomTemplate> templates = R.BuildTemplates(theme, Specs(spider));
+            List<RoomTemplate> templates = R.BuildTemplates(theme, Specs(CrystalKit(spider)));
             FloorConfig cfg = FillFloorConfig(templates, new[] { batDef, mageDef, golemDef });
             RefreshDatabase();
             AssetDatabase.SaveAssets();
             log.AppendLine($"{templates.Count} phòng mẫu Tầng 2 → {theme.PrefabDir}; {cfg.name}");
 
-            log.AppendLine(PatchDungeonScene(cfg));
-            log.AppendLine(BuildSpiderScene());
+            log.AppendLine(SetDungeonFloor(2, Floor2Path));
+            log.AppendLine(BuildBossSandbox(SpiderScene, PrefabDir + "PF_Boss_CrystalSpider.prefab", "M_Cave_Ground", "M_Cave_Wall"));
             return log.ToString();
         }
 
@@ -267,7 +267,7 @@ namespace MushroomHollow.Editor.Floor2
             return B.Save(root, HazardDir + name + ".prefab");
         }
 
-        private static void IceZone(Transform parent, Vector3 pos, Vector2 size, float yaw = 0f)
+        internal static void IceZone(Transform parent, Vector3 pos, Vector2 size, float yaw = 0f)
         {
             var go = new GameObject("SlipperyZone");
             go.transform.SetParent(parent, false);
@@ -359,84 +359,85 @@ namespace MushroomHollow.Editor.Floor2
 
         // ================= Phòng mẫu =================
 
-        private static List<R.Spec> Specs(GameObject spider)
+        /// <summary>Bố cục 16 phòng mẫu dùng chung cho Tầng 2 và Tầng 3 (chốt T13: Tầng 3 dùng lại bố cục, đổi bộ đồ vật).</summary>
+        internal static List<R.Spec> Specs(RoomKit kit)
         {
             var orb = AssetDatabase.LoadAssetAtPath<RewardOrb>(Root + "Prefabs/Pickups/PF_RewardOrb.prefab");
             return new List<R.Spec>
             {
                 new() { Name = "Start", Type = RoomType.Start, Size = 12f, Props = (r, s) =>
                 {
-                    Decor(r, "SM_F2_Crystal_Decor", new Vector3(0f, 0f, s * 0.28f), 0f, 1.6f, collider: new Vector3(1f, 1.4f, 1f));
-                    GlowLight(r, new Vector3(0f, 2.2f, s * 0.28f), 5f);
+                    kit.Cluster(r, new Vector3(0f, 0f, s * 0.28f), 0f, 1.6f, true);
+                    kit.Light(r, new Vector3(0f, 2.2f, s * 0.28f), 5f);
                 } },
                 new() { Name = "Combat_Small_A", Type = RoomType.Combat, Size = 12f, WavesMin = 1, WavesMax = 2, Props = (r, s) =>
                 {
-                    Explosive(r, new Vector3(-2.6f, 0f, 1.8f)); Explosive(r, new Vector3(2.8f, 0f, -1.6f));
+                    kit.Hazard(r, new Vector3(-2.6f, 0f, 1.8f)); kit.Hazard(r, new Vector3(2.8f, 0f, -1.6f));
                     Rock(r, "SM_F2_Rock_Large_A", new Vector3(0f, 0f, 3f), 1.6f, new Vector3(0.9f, 0.85f, 0.8f));
                 } },
                 new() { Name = "Combat_Small_B", Type = RoomType.Combat, Size = 12f, WavesMin = 1, WavesMax = 2, Props = (r, s) =>
                 {
-                    IceZone(r, Vector3.zero, new Vector2(5f, 5f), 45f);
-                    Explosive(r, new Vector3(3.2f, 0f, 3.2f));
+                    kit.Zone(r, Vector3.zero, new Vector2(5f, 5f), 45f);
+                    kit.Hazard(r, new Vector3(3.2f, 0f, 3.2f));
                 } },
                 new() { Name = "Combat_Small_C", Type = RoomType.Combat, Size = 12f, WavesMin = 1, WavesMax = 2, Props = (r, s) =>
                 {
-                    Decor(r, "SM_F2_Pillar", Vector3.zero, 0f, 0.7f, collider: new Vector3(1.5f, 4f, 1.5f));
-                    Explosive(r, new Vector3(-3f, 0f, -2.5f)); Explosive(r, new Vector3(3f, 0f, 2.5f));
+                    kit.Pillar(r, Vector3.zero, 0.7f);
+                    kit.Hazard(r, new Vector3(-3f, 0f, -2.5f)); kit.Hazard(r, new Vector3(3f, 0f, 2.5f));
                 } },
                 new() { Name = "Combat_Small_D", Type = RoomType.Combat, Size = 12f, WavesMin = 1, WavesMax = 2, Props = (r, s) =>
                 {
                     Rock(r, "SM_F2_Rock_Small_A", new Vector3(-3f, 0f, 2f), 2f, new Vector3(0.55f, 0.55f, 0.55f));
                     Rock(r, "SM_F2_Rock_Small_A", new Vector3(3f, 0f, -2f), 2f, new Vector3(0.55f, 0.55f, 0.55f));
-                    IceZone(r, new Vector3(0f, 0f, 0f), new Vector2(8f, 2.2f));
+                    kit.Zone(r, new Vector3(0f, 0f, 0f), new Vector2(8f, 2.2f));
                 } },
                 new() { Name = "Combat_Large_A", Type = RoomType.Combat, Size = 20f, WavesMin = 2, WavesMax = 3, Props = (r, s) =>
                 {
                     foreach (Vector3 p in new[] { new Vector3(-4.5f, 0f, 4.5f), new Vector3(4.5f, 0f, 4.5f), new Vector3(-4.5f, 0f, -4.5f), new Vector3(4.5f, 0f, -4.5f) })
-                        Decor(r, "SM_F2_Pillar", p, 0f, 0.6f, collider: new Vector3(1.5f, 4f, 1.5f));
-                    Explosive(r, new Vector3(0f, 0f, 6.5f)); Explosive(r, new Vector3(0f, 0f, -6.5f));
-                    Explosive(r, new Vector3(6.5f, 0f, 0f)); Explosive(r, new Vector3(-6.5f, 0f, 0f));
+                        kit.Pillar(r, p, 0.6f);
+                    kit.Hazard(r, new Vector3(0f, 0f, 6.5f)); kit.Hazard(r, new Vector3(0f, 0f, -6.5f));
+                    kit.Hazard(r, new Vector3(6.5f, 0f, 0f)); kit.Hazard(r, new Vector3(-6.5f, 0f, 0f));
                 } },
                 new() { Name = "Combat_Large_B", Type = RoomType.Combat, Size = 20f, WavesMin = 2, WavesMax = 3, Props = (r, s) =>
                 {
-                    IceZone(r, Vector3.zero, new Vector2(10f, 6f));
+                    kit.Zone(r, Vector3.zero, new Vector2(10f, 6f));
                     Rock(r, "SM_F2_Rock_Large_B", new Vector3(-6.5f, 0f, 5.5f), 0.9f, new Vector3(2.3f, 2.2f, 2.3f));
                     Rock(r, "SM_F2_Rock_Large_B", new Vector3(6.5f, 0f, -5.5f), 0.9f, new Vector3(2.3f, 2.2f, 2.3f));
-                    Explosive(r, new Vector3(6f, 0f, 5f)); Explosive(r, new Vector3(-6f, 0f, -5f));
+                    kit.Hazard(r, new Vector3(6f, 0f, 5f)); kit.Hazard(r, new Vector3(-6f, 0f, -5f));
                 } },
                 new() { Name = "Combat_Large_C", Type = RoomType.Combat, Size = 20f, WavesMin = 2, WavesMax = 3, Props = (r, s) =>
                 {
-                    Decor(r, "SM_F2_Rubble_Half", new Vector3(-3.5f, 0f, 2.5f), 0f, 0.6f, collider: new Vector3(3.8f, 3.5f, 2.8f));
-                    Decor(r, "SM_F2_Rubble_Half", new Vector3(3.5f, 0f, -2.5f), 180f, 0.6f, collider: new Vector3(3.8f, 3.5f, 2.8f));
-                    Explosive(r, new Vector3(0f, 0f, 0f)); Explosive(r, new Vector3(-5.5f, 0f, -4.5f)); Explosive(r, new Vector3(5.5f, 0f, 4.5f));
-                    IceZone(r, new Vector3(-5f, 0f, -5.5f), new Vector2(4f, 3f));
+                    kit.Rubble(r, new Vector3(-3.5f, 0f, 2.5f), 0f);
+                    kit.Rubble(r, new Vector3(3.5f, 0f, -2.5f), 180f);
+                    kit.Hazard(r, new Vector3(0f, 0f, 0f)); kit.Hazard(r, new Vector3(-5.5f, 0f, -4.5f)); kit.Hazard(r, new Vector3(5.5f, 0f, 4.5f));
+                    kit.Zone(r, new Vector3(-5f, 0f, -5.5f), new Vector2(4f, 3f));
                 } },
                 new() { Name = "Combat_Large_D", Type = RoomType.Combat, Size = 20f, WavesMin = 2, WavesMax = 3, Props = (r, s) =>
                 {
                     for (int i = 0; i < 6; i++)
                     {
                         float a = (i * 60f + 30f) * Mathf.Deg2Rad;
-                        Decor(r, "SM_F2_Crystal_Decor", new Vector3(Mathf.Cos(a) * 5.5f, 0f, Mathf.Sin(a) * 5.5f), i * 47f, 1.1f, collider: new Vector3(1f, 1.4f, 1f));
+                        kit.Cluster(r, new Vector3(Mathf.Cos(a) * 5.5f, 0f, Mathf.Sin(a) * 5.5f), i * 47f, 1.1f, true);
                     }
-                    IceZone(r, new Vector3(0f, 0f, 0f), new Vector2(4f, 4f));
-                    GlowLight(r, new Vector3(0f, 2.5f, 0f), 7f);
+                    kit.Zone(r, new Vector3(0f, 0f, 0f), new Vector2(4f, 4f));
+                    kit.Light(r, new Vector3(0f, 2.5f, 0f), 7f);
                 } },
-                new() { Name = "Elite_A", Type = RoomType.Elite, Size = 20f, WavesMin = 2, WavesMax = 2, Budget = 1.5f, Props = (r, s) => CornerCrystals(r, s, 4f) },
+                new() { Name = "Elite_A", Type = RoomType.Elite, Size = 20f, WavesMin = 2, WavesMax = 2, Budget = 1.5f, Props = (r, s) => CornerClusters(kit, r, s, 4f) },
                 new() { Name = "Elite_B", Type = RoomType.Elite, Size = 20f, WavesMin = 2, WavesMax = 2, Budget = 1.5f, Props = (r, s) =>
                 {
-                    CornerCrystals(r, s, 3.5f);
-                    IceZone(r, new Vector3(0f, 0f, 6.8f), new Vector2(12f, 2f));
-                    IceZone(r, new Vector3(0f, 0f, -6.8f), new Vector2(12f, 2f));
+                    CornerClusters(kit, r, s, 3.5f);
+                    kit.Zone(r, new Vector3(0f, 0f, 6.8f), new Vector2(12f, 2f));
+                    kit.Zone(r, new Vector3(0f, 0f, -6.8f), new Vector2(12f, 2f));
                 } },
                 new() { Name = "Boss", Type = RoomType.Boss, Size = 24f, Props = (r, s) =>
                 {
-                    CornerCrystals(r, s, 3f);
-                    GlowLight(r, new Vector3(0f, 4f, 0f), 12f);
+                    CornerClusters(kit, r, s, 3f);
+                    kit.Light(r, new Vector3(0f, 4f, 0f), 12f);
                     var enc = new GameObject("BossEncounter");
                     enc.transform.SetParent(r.parent, false);
                     enc.transform.localPosition = new Vector3(0f, 0f, 2f);
                     var e = enc.AddComponent<BossEncounter>();
-                    B.Set(e, "_bossPrefab", spider);
+                    B.Set(e, "_bossPrefab", kit.Boss);
                     B.Set(e, "_spawnPoint", enc.transform);
                 } },
                 new() { Name = "Chest", Type = RoomType.Chest, Size = 12f, Props = (r, s) =>
@@ -445,8 +446,8 @@ namespace MushroomHollow.Editor.Floor2
                 {
                     string dungeon = "Assets/ThirdParty/KayKit/KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx(unity)/";
                     R.Model(r, dungeon + "table_medium.fbx", new Vector3(0f, 0f, 2f), 0f, 1f, collider: new Vector3(2f, 1f, 2f));
-                    Decor(r, "SM_F2_Crystal_Decor", new Vector3(-2.4f, 0f, 2.6f), 20f, 0.8f);
-                    Decor(r, "SM_F2_Crystal_Decor", new Vector3(2.4f, 0f, 2.6f), 200f, 0.8f);
+                    kit.Cluster(r, new Vector3(-2.4f, 0f, 2.6f), 20f, 0.8f, false);
+                    kit.Cluster(r, new Vector3(2.4f, 0f, 2.6f), 200f, 0.8f, false);
                     var keeper = new GameObject("ShopKeeper");
                     keeper.transform.SetParent(r.parent, false);
                     keeper.transform.localPosition = new Vector3(0f, 0f, 1f);
@@ -464,7 +465,7 @@ namespace MushroomHollow.Editor.Floor2
                     for (int i = 0; i < 6; i++)
                     {
                         float a = i * Mathf.PI / 3f;
-                        Decor(r, "SM_F2_Crystal_Decor", new Vector3(Mathf.Cos(a) * 2.3f, 0f, Mathf.Sin(a) * 2.3f), i * 60f, 0.55f);
+                        kit.Cluster(r, new Vector3(Mathf.Cos(a) * 2.3f, 0f, Mathf.Sin(a) * 2.3f), i * 60f, 0.55f, false);
                     }
                     var fountain = new GameObject("SpringFountain");
                     fountain.transform.SetParent(r.parent, false);
@@ -478,7 +479,7 @@ namespace MushroomHollow.Editor.Floor2
                     for (int i = 0; i < 5; i++)
                     {
                         float a = i * Mathf.PI * 2f / 5f;
-                        Decor(r, "SM_F2_Crystal_Shard", new Vector3(Mathf.Cos(a) * 2.5f, 0f, Mathf.Sin(a) * 2.5f), i * 72f, 0.9f);
+                        kit.Shard(r, new Vector3(Mathf.Cos(a) * 2.5f, 0f, Mathf.Sin(a) * 2.5f), i * 72f);
                     }
                     var marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     Object.DestroyImmediate(marker.GetComponent<Collider>());
@@ -499,33 +500,65 @@ namespace MushroomHollow.Editor.Floor2
             go.transform.localRotation = Quaternion.Euler(0f, R.StableHash(pos.ToString()) % 360, 0f);
         }
 
-        private static void Rock(Transform r, string model, Vector3 pos, float scale, Vector3 collider) =>
+        internal static void Rock(Transform r, string model, Vector3 pos, float scale, Vector3 collider) =>
             Decor(r, model, pos, R.StableHash(model + pos) % 360, scale, collider);
 
-        private static void Decor(Transform r, string model, Vector3 pos, float yaw, float scale, Vector3? collider = null) =>
+        internal static void Decor(Transform r, string model, Vector3 pos, float yaw, float scale, Vector3? collider = null) =>
             R.Model(r, EnvModels + model + ".fbx", pos, yaw, scale, collider);
 
-        private static void CornerCrystals(Transform r, float s, float inset)
+        private static void CornerClusters(RoomKit kit, Transform r, float s, float inset)
         {
             float c = s * 0.5f - inset;
             foreach (Vector3 p in new[] { new Vector3(-c, 0f, c), new Vector3(c, 0f, c), new Vector3(-c, 0f, -c), new Vector3(c, 0f, -c) })
             {
-                Decor(r, "SM_F2_Crystal_Decor", p, R.StableHash(p.ToString()) % 360, 1.3f, collider: new Vector3(1f, 1.4f, 1f));
-                GlowLight(r, p + Vector3.up * 1.6f, 4f);
+                kit.Cluster(r, p, R.StableHash(p.ToString()) % 360, 1.3f, true);
+                kit.Light(r, p + Vector3.up * 1.6f, 4f);
             }
         }
 
-        private static void GlowLight(Transform r, Vector3 pos, float range)
+        internal static void GlowLight(Transform r, Vector3 pos, float range, Color color)
         {
-            var l = new GameObject("CrystalLight").AddComponent<Light>();
+            var l = new GameObject("GlowLight").AddComponent<Light>();
             l.transform.SetParent(r, false);
             l.transform.localPosition = pos;
             l.type = LightType.Point;
-            l.color = new Color(0.55f, 0.75f, 1f);
+            l.color = color;
             l.range = range;
             l.intensity = 2.2f;
             l.shadows = LightShadows.None;
         }
+
+        /// <summary>Bộ đồ vật của một tầng: cùng bố cục phòng, khác mối nguy / vật cản / trang trí / boss.</summary>
+        internal sealed class RoomKit
+        {
+            public System.Action<Transform, Vector3> HazardFn;
+            public System.Action<Transform, Vector3, Vector2, float> ZoneFn;
+            public System.Action<Transform, Vector3, float> PillarFn;
+            public System.Action<Transform, Vector3, float, float, bool> ClusterFn;
+            public System.Action<Transform, Vector3, float> RubbleFn;
+            public System.Action<Transform, Vector3, float> ShardFn;
+            public Color LightColor = new(0.55f, 0.75f, 1f);
+            public GameObject Boss;
+
+            public void Hazard(Transform r, Vector3 p) => HazardFn(r, p);
+            public void Zone(Transform r, Vector3 p, Vector2 size, float yaw = 0f) => ZoneFn(r, p, size, yaw);
+            public void Pillar(Transform r, Vector3 p, float scale) => PillarFn(r, p, scale);
+            public void Cluster(Transform r, Vector3 p, float yaw, float scale, bool solid) => ClusterFn(r, p, yaw, scale, solid);
+            public void Rubble(Transform r, Vector3 p, float yaw) => RubbleFn(r, p, yaw);
+            public void Shard(Transform r, Vector3 p, float yaw) => ShardFn(r, p, yaw);
+            public void Light(Transform r, Vector3 p, float range) => GlowLight(r, p, range, LightColor);
+        }
+
+        private static RoomKit CrystalKit(GameObject spider) => new()
+        {
+            HazardFn = Explosive,
+            ZoneFn = IceZone,
+            PillarFn = (r, p, scale) => Decor(r, "SM_F2_Pillar", p, 0f, scale, collider: new Vector3(1.5f, 4f, 1.5f)),
+            ClusterFn = (r, p, yaw, scale, solid) => Decor(r, "SM_F2_Crystal_Decor", p, yaw, scale, solid ? new Vector3(1f, 1.4f, 1f) : null),
+            RubbleFn = (r, p, yaw) => Decor(r, "SM_F2_Rubble_Half", p, yaw, 0.6f, collider: new Vector3(3.8f, 3.5f, 2.8f)),
+            ShardFn = (r, p, yaw) => Decor(r, "SM_F2_Crystal_Shard", p, yaw, 0.9f),
+            Boss = spider,
+        };
 
         /// <summary>Viền hang bên ngoài tường: đá lớn, cụm pha lê phát sáng, chừa khoảng trống trước 4 cửa.</summary>
         private static void CaveBorder(Transform root, float s, int seed)
@@ -593,7 +626,7 @@ namespace MushroomHollow.Editor.Floor2
             return cfg;
         }
 
-        private static void RefreshDatabase()
+        internal static void RefreshDatabase()
         {
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DbPath);
             if (db == null) return;
@@ -607,34 +640,39 @@ namespace MushroomHollow.Editor.Floor2
             EditorUtility.SetDirty(db);
         }
 
-        private static string PatchDungeonScene(FloorConfig floor2)
+        /// <summary>
+        /// Gắn cấu hình tầng <paramref name="floor"/> vào FloorManager của scene Dungeon (giữ các tầng khác),
+        /// tầng cuối của run = số tầng trong danh sách.
+        /// </summary>
+        internal static string SetDungeonFloor(int floor, string configPath)
         {
             Scene scene = EditorSceneManager.OpenScene(DungeonScene, OpenSceneMode.Single);
-            floor2 = AssetDatabase.LoadAssetAtPath<FloorConfig>(Floor2Path); // nạp lại sau OpenScene
+            var cfg = AssetDatabase.LoadAssetAtPath<FloorConfig>(configPath); // nạp lại sau OpenScene
             var floor1 = AssetDatabase.LoadAssetAtPath<FloorConfig>(Floor1Path);
             FloorManager fm = null;
             foreach (GameObject go in scene.GetRootGameObjects()) if (go.TryGetComponent(out fm)) break;
             if (fm == null) return "Không tìm thấy FloorManager trong " + DungeonScene;
             var so = new SerializedObject(fm);
             SerializedProperty list = so.FindProperty("_floorConfigs");
-            list.arraySize = 2;
-            list.GetArrayElementAtIndex(0).objectReferenceValue = floor1;
-            list.GetArrayElementAtIndex(1).objectReferenceValue = floor2;
-            so.FindProperty("_finalFloor").intValue = 2;
+            if (list.arraySize < floor) list.arraySize = floor;
+            if (list.GetArrayElementAtIndex(0).objectReferenceValue == null) list.GetArrayElementAtIndex(0).objectReferenceValue = floor1;
+            list.GetArrayElementAtIndex(floor - 1).objectReferenceValue = cfg;
+            so.FindProperty("_finalFloor").intValue = list.arraySize;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            return "Dungeon: Tầng 1 → Tầng 2, hạ Nhện Pha Lê và qua cổng là thắng";
+            return $"Dungeon: tầng {floor} = {cfg.name}, run có {list.arraySize} tầng (hạ boss tầng cuối + qua cổng = thắng)";
         }
 
-        private static string BuildSpiderScene()
+        /// <summary>Scene thử boss: đấu trường 24 m (vật liệu theo tầng) + trận boss tự bắt đầu khi người chơi lại gần.</summary>
+        internal static string BuildBossSandbox(string scenePath, string bossPrefabPath, string groundMat, string wallMat)
         {
             Scene src = EditorSceneManager.OpenScene(Root + "Scenes/Sandbox_Combat.unity", OpenSceneMode.Single);
-            EditorSceneManager.SaveScene(src, SpiderScene, true);
-            Scene scene = EditorSceneManager.OpenScene(SpiderScene, OpenSceneMode.Single);
-            var spider = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "PF_Boss_CrystalSpider.prefab");
-            var ground = AssetDatabase.LoadAssetAtPath<Material>(Root + "Art/Materials/M_Cave_Ground.mat");
-            var wall = AssetDatabase.LoadAssetAtPath<Material>(Root + "Art/Materials/M_Cave_Wall.mat");
+            EditorSceneManager.SaveScene(src, scenePath, true);
+            Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var bossPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(bossPrefabPath);
+            var ground = AssetDatabase.LoadAssetAtPath<Material>(Root + "Art/Materials/" + groundMat + ".mat");
+            var wall = AssetDatabase.LoadAssetAtPath<Material>(Root + "Art/Materials/" + wallMat + ".mat");
             foreach (GameObject go in scene.GetRootGameObjects())
             {
                 if (go.name == "Environment" || go.name == "Dummies") Object.DestroyImmediate(go);
@@ -655,7 +693,7 @@ namespace MushroomHollow.Editor.Floor2
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = 1 << PhysicsLayers.Environment;
             surface.BuildNavMesh();
-            string navDir = SpiderScene.Replace(".unity", "");
+            string navDir = scenePath.Replace(".unity", "");
             Directory.CreateDirectory(navDir);
             string navPath = navDir + "/NavMesh-Arena.asset";
             if (AssetDatabase.LoadAssetAtPath<Object>(navPath) != null) AssetDatabase.DeleteAsset(navPath);
@@ -664,15 +702,15 @@ namespace MushroomHollow.Editor.Floor2
             var encGo = new GameObject("BossEncounter");
             encGo.transform.position = new Vector3(0f, 0f, 2f);
             var enc = encGo.AddComponent<BossEncounter>();
-            B.Set(enc, "_bossPrefab", spider);
+            B.Set(enc, "_bossPrefab", bossPrefab);
             B.Set(enc, "_spawnPoint", encGo.transform);
             B.Set(enc, "_autoStart", true);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (!scenes.Exists(s => s.path == SpiderScene)) { scenes.Add(new EditorBuildSettingsScene(SpiderScene, true)); EditorBuildSettings.scenes = scenes.ToArray(); }
-            return "Scene " + SpiderScene;
+            if (!scenes.Exists(x => x.path == scenePath)) { scenes.Add(new EditorBuildSettingsScene(scenePath, true)); EditorBuildSettings.scenes = scenes.ToArray(); }
+            return "Scene " + scenePath;
         }
 
         // ================= Hiệu ứng (prefab) =================
@@ -710,7 +748,7 @@ namespace MushroomHollow.Editor.Floor2
             return B.Save(root, FxDir + root.name + ".prefab").GetComponent<ShieldBubble>();
         }
 
-        private static EnemyProjectile BuildProjectile(string name, Material mat, float radius, float size, float slow, PrimitiveType shape)
+        internal static EnemyProjectile BuildProjectile(string name, Material mat, float radius, float size, float slow, PrimitiveType shape)
         {
             var root = new GameObject(name);
             var p = root.AddComponent<EnemyProjectile>();
@@ -728,7 +766,7 @@ namespace MushroomHollow.Editor.Floor2
             return B.Save(root, FxDir + name + ".prefab").GetComponent<EnemyProjectile>();
         }
 
-        private static GameObject Burst(string name, Material mat, Color a, Color b, int count)
+        internal static GameObject Burst(string name, Material mat, Color a, Color b, int count)
         {
             var root = new GameObject(name);
             var vfx = root.AddComponent<PooledVfx>();
@@ -766,7 +804,7 @@ namespace MushroomHollow.Editor.Floor2
             return B.Save(root, FxDir + name + ".prefab");
         }
 
-        private static GroundDisc Disc(Transform parent, string name, Material mat, Color color)
+        internal static GroundDisc Disc(Transform parent, string name, Material mat, Color color)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -779,7 +817,7 @@ namespace MushroomHollow.Editor.Floor2
 
         // ================= Tiện ích =================
 
-        private static EnemyDefinition Definition(string file, string id, System.Action<EnemyDefinition> initialize)
+        internal static EnemyDefinition Definition(string file, string id, System.Action<EnemyDefinition> initialize)
         {
             string path = DefDir + file + ".asset";
             var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
@@ -792,12 +830,12 @@ namespace MushroomHollow.Editor.Floor2
             return def;
         }
 
-        private static void SetPrefab(EnemyDefinition def, GameObject prefab)
+        internal static void SetPrefab(EnemyDefinition def, GameObject prefab)
         {
             B.Set(def, "_prefab", prefab);
             EditorUtility.SetDirty(def);
         }
 
-        private static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
     }
 }

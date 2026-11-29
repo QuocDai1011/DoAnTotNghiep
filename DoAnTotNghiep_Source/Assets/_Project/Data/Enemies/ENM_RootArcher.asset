@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba2449c1759ff8943ad73e6fd8301c37, type: 3}
+  m_Name: ENM_RootArcher
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.EnemyDefinition
+  _id: enemy.root_archer
+  _nameKey: enemy.root_archer
+  _prefab: {fileID: 660796310319534410, guid: 2b6b8c928e044604d801d271da04ff97, type: 3}
+  _role: 1
+  _brain: 0
+  _budgetCost: 4
+  _groupSize: 1
+  _maxHealth: 55
+  _armor: 0
+  _damage: 14
+  _moveSpeed: 2.8
+  _knockbackResistance: 0.2
+  _detectionRadius: 13
+  _attackRange: 11
+  _preferredRange: 7
+  _attackCooldown: 1.6
+  _goldDrop: {x: 2, y: 5}

@@ -18,6 +18,20 @@ namespace MushroomHollow.Gameplay.Combat
 
         public static IReadOnlyList<Health> ForTeam(Team team) => team == Team.Player ? s_players : s_enemies;
 
+        /// <summary>
+        /// Nhân vật do máy này điều khiển (không phải bản sao của người chơi khác – co-op T17).
+        /// HUD, camera, nhặt đồ, tương tác, tiến trình run đều dùng nhân vật này.
+        /// </summary>
+        public static Health LocalPlayer
+        {
+            get
+            {
+                for (int i = 0; i < s_players.Count; i++)
+                    if (s_players[i] != null && !s_players[i].IsProxy) return s_players[i];
+                return null;
+            }
+        }
+
         internal static void Register(Health health)
         {
             List<Health> list = ListFor(health.Team);

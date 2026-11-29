@@ -43,7 +43,7 @@ namespace MushroomHollow.Gameplay.Run
             if (kb.f8Key.wasPressedThisFrame) NextFloor();
         }
 
-        private static Health Player => CombatRegistry.Players.Count > 0 ? CombatRegistry.Players[0] : null;
+        private static Health Player => CombatRegistry.LocalPlayer;
 
         public void ToggleGod()
         {

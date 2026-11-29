@@ -84,6 +84,10 @@ namespace MushroomHollow.Gameplay.Items
         [Tooltip("Số lần nhặt tối đa (1 = không cộng dồn, ví dụ Trái Tim Thứ Hai).")]
         [SerializeField, Min(1)] private int _maxStacks = 99;
         [SerializeReference] private List<ItemEffect> _effects = new();
+        [Header("Mở khóa (Cô Bán Thuốc, T14)")]
+        [Tooltip("Có sẵn trong \"kho\" từ đầu. Tắt = phải mở khóa ở làng mới rơi ra / bán trong run.")]
+        [SerializeField] private bool _unlockedByDefault = true;
+        [SerializeField, Min(0)] private int _unlockCost = 100;
 
         public string NameKey => _nameKey;
         public string DisplayName => _displayName;
@@ -92,6 +96,8 @@ namespace MushroomHollow.Gameplay.Items
         public Sprite Icon => _icon;
         public int MaxStacks => _maxStacks;
         public IReadOnlyList<ItemEffect> Effects => _effects;
+        public bool UnlockedByDefault => _unlockedByDefault;
+        public int UnlockCost => _unlockCost;
 
         public void ApplyTo(StatSheet sheet, int stacks)
         {

@@ -33,7 +33,7 @@ namespace MushroomHollow.Gameplay.Dungeon
             for (int i = 0; i < players.Count; i++)
             {
                 Health p = players[i];
-                if (p == null || p.IsDead) continue;
+                if (p == null || p.IsProxy || p.IsDead) continue;
                 Vector3 d = p.transform.position - transform.position;
                 d.y = 0f;
                 if (d.sqrMagnitude > _radius * _radius) continue;

@@ -55,7 +55,7 @@ namespace MushroomHollow.Gameplay.Dungeon
                 {
                     _lastRoomOf[p] = room;
                     room.NotifyEntered();
-                    if (i == 0 || Current == null) Current = room;
+                    if (!p.IsProxy || Current == null) Current = room;
                 }
                 if (_lastRoomOf.TryGetValue(p, out RoomInstance last)) _occupied.Add(last);
             }

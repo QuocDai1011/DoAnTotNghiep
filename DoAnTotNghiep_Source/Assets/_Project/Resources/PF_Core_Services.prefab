@@ -17,6 +17,10 @@ GameObject:
   - component: {fileID: 8696172464679206343}
   - component: {fileID: 6423715236222735807}
   - component: {fileID: 1867847190997252448}
+  - component: {fileID: 4166597982853017433}
+  - component: {fileID: 4213454312772653595}
+  - component: {fileID: 1338171305448466605}
+  - component: {fileID: 3384528255726840650}
   m_Layer: 0
   m_Name: PF_Core_Services
   m_TagString: Untagged
@@ -159,4 +163,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e755ed4281cae7c47b9248081d7074ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MushroomHollow.UI::MushroomHollow.UI.Hud.RunEndPanel
+  _font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+--- !u!114 &4166597982853017433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7401730226303804721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f452b84769058c4d866595265a93d9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.UI::MushroomHollow.UI.Dialogue.DialoguePanel
+  _font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+--- !u!114 &4213454312772653595
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7401730226303804721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ac074e57169c594e99f990eda7a3d75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Network::MushroomHollow.Network.NetSession
+  _lobbyPlayerPrefab: {fileID: 3439865855343356702, guid: dd25d3cdbee620b4cbaaa849de1d584c, type: 3}
+  _roomStatePrefab: {fileID: 4690935008761544632, guid: a8a6931a8d903c343be5b1c89b6b4816, type: 3}
+--- !u!114 &1338171305448466605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7401730226303804721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d28c6c986aaa847ba446c358af5018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.UI::MushroomHollow.UI.Menu.LobbyPanel
+  _font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+--- !u!114 &3384528255726840650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7401730226303804721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5f24ed8cf5511f40ae2a33531ef176a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.UI::MushroomHollow.UI.Menu.RoomCodePanel
   _font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

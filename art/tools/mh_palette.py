@@ -42,6 +42,23 @@ JOBS = [
     ("blend", ROOT + r"\art\Enemy_CrystalMage.blend", "SM_CrystalMage", OUT_ENEMY, "SM_CrystalMage"),
     ("blend", ROOT + r"\art\Enemy_Golem.blend", "SM_Golem", OUT_ENEMY, "SM_Golem"),
     ("blend", ROOT + r"\art\Boss_CrystalSpider.blend", "SM_CrystalSpider", OUT_ENEMY, "SM_CrystalSpider"),
+    # Quái + boss + rễ Tầng 3 tự dựng (T13, art/tools/mh_models_floor3.py).
+    ("blend", ROOT + r"\art\Enemy_RootArcher.blend", "SM_RootArcher", OUT_ENEMY, "SM_RootArcher"),
+    ("blend", ROOT + r"\art\Enemy_MotherMold.blend", "SM_MotherMold", OUT_ENEMY, "SM_MotherMold"),
+    ("blend", ROOT + r"\art\Boss_HeartOfMold.blend", "SM_HeartOfMold", OUT_ENEMY, "SM_HeartOfMold"),
+    ("blend", ROOT + r"\art\Prop_RootSpike.blend", "SM_RootSpike", OUT_ENV, "SM_F3_RootSpike"),
+    # Làng Giọt Sương (T14, art/tools/mh_models_village.py).
+    ("blend", ROOT + r"\art\Village_House_Red.blend", "SM_House_Red", OUT_ENV, "SM_V_House_Red"),
+    ("blend", ROOT + r"\art\Village_House_Brown.blend", "SM_House_Brown", OUT_ENV, "SM_V_House_Brown"),
+    ("blend", ROOT + r"\art\Village_House_Purple.blend", "SM_House_Purple", OUT_ENV, "SM_V_House_Purple"),
+    ("blend", ROOT + r"\art\Npc_Elder.blend", "SM_Npc_Elder", OUT_ENV, "SM_V_Npc_Elder"),
+    ("blend", ROOT + r"\art\Npc_Blacksmith.blend", "SM_Npc_Blacksmith", OUT_ENV, "SM_V_Npc_Blacksmith"),
+    ("blend", ROOT + r"\art\Npc_Apothecary.blend", "SM_Npc_Apothecary", OUT_ENV, "SM_V_Npc_Apothecary"),
+    ("blend", ROOT + r"\art\Npc_Snail.blend", "SM_Npc_Snail", OUT_ENV, "SM_V_Npc_Snail"),
+    ("blend", ROOT + r"\art\Village_MotherTreeStatue.blend", "SM_MotherTreeStatue", OUT_ENV, "SM_V_MotherTreeStatue"),
+    ("blend", ROOT + r"\art\Village_DungeonGate.blend", "SM_DungeonGate", OUT_ENV, "SM_V_DungeonGate"),
+    ("blend", ROOT + r"\art\Village_Lantern.blend", "SM_Lantern", OUT_ENV, "SM_V_Lantern"),
+    ("blend", ROOT + r"\art\Village_CommStone.blend", "SM_CommStone", OUT_ENV, "SM_V_CommStone"),
     # Pha lê Tầng 2 tự dựng: pha lê nổ (tím/hồng), pha lê trang trí (xanh), mảnh pha lê rơi.
     ("blend", ROOT + r"\art\Prop_CrystalExplosive.blend", "SM_Crystal_Explosive", OUT_ENV, "SM_F2_Crystal_Explosive"),
     ("blend", ROOT + r"\art\Prop_CrystalDecor.blend", "SM_Crystal_Decor", OUT_ENV, "SM_F2_Crystal_Decor"),

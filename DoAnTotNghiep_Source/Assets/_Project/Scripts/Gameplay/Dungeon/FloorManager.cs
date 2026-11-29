@@ -91,7 +91,8 @@ namespace MushroomHollow.Gameplay.Dungeon
         private void Start()
         {
             if (!_buildOnStart) return;
-            StartRun(_runSeed);
+            int pending = RunLaunch.ConsumeSeed(); // co-op: seed chung do chủ phòng gửi (T16)
+            StartRun(_runSeed != 0 ? _runSeed : pending);
         }
 
         public void StartRun(int runSeed)
@@ -157,6 +158,15 @@ namespace MushroomHollow.Gameplay.Dungeon
                 int spawnSeed = Run.SpawnSeed(floor, node.Id);
                 List<Wave> waves = WaveBudgetPlanner.PlanRoom(new SeededRandom(spawnSeed), template, cfg);
                 room.Setup(node, template, waves, spawnSeed, Run.LootSeed(floor, node.Id));
+                if (room.Spawner != null && waves.Count > 0)
+                {
+                    // Tinh anh (T15): phòng Tinh anh mỗi đợt 1 con; phòng thường theo tỉ lệ của tầng (Tầng 2–3: 10%).
+                    int eliteSeed = SeedHash.Combine(spawnSeed, 991);
+                    var eliteRng = new SeededRandom(eliteSeed);
+                    if (node.Type == RoomType.Elite) room.Spawner.ConfigureElites(true, -1, eliteSeed);
+                    else if (eliteRng.Value < cfg.EliteRoomChance) room.Spawner.ConfigureElites(false, waves.Count - 1, eliteSeed);
+                    else room.Spawner.ConfigureElites(false, -1, eliteSeed);
+                }
                 _rooms.Add(room);
                 _byId[node.Id] = room;
             }
@@ -181,7 +191,7 @@ namespace MushroomHollow.Gameplay.Dungeon
 
             sw.Stop();
             LastBuildMs = sw.Elapsed.TotalMilliseconds;
-            Debug.Log($"[FloorManager] Tầng {floor} · seed {Generation.Graph.Seed} · {_rooms.Count} phòng · ghép trong {LastBuildMs:0.0} ms");
+            Debug.Log($"[FloorManager] Tầng {floor} · run seed {Run.RunSeed} · seed tầng {Generation.Graph.Seed} · {_rooms.Count} phòng · ghép trong {LastBuildMs:0.0} ms");
             EventBus.Publish(new FloorBuilt(this));
         }
 

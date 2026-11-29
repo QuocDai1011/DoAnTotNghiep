@@ -273,4 +273,5 @@ def run():
     print("Đã dựng:", ", ".join(built))
 
 
-run()
+if not globals().get("MH_NO_RUN"):  # mh_models_floor3.py nạp file này để dùng lại các hàm dựng hình
+    run()

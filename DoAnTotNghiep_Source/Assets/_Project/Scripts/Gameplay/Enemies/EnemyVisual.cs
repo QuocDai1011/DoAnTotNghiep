@@ -36,6 +36,7 @@ namespace MushroomHollow.Gameplay.Enemies
         private float _air;
         private float _stretch;
         private bool _stunned;
+        private float _sink;
         private float _hitTime = -10f;
         private float _spawnStart, _spawnDuration;
         private float _deathStart = -1f, _deathDuration = 0.5f;
@@ -93,10 +94,17 @@ namespace MushroomHollow.Gameplay.Enemies
 
         public void SetStunned(bool stunned) => _stunned = stunned;
 
+        /// <summary>Tốc chạy 0..1 khi NavMeshAgent tắt (con rối co-op: tính từ vị trí ảnh chụp).</summary>
+        public float ExternalSpeed01 { get; set; }
+
+        /// <summary>Chui xuống đất: 0 = đứng trên mặt đất, 1 = chìm hẳn (Cung Thủ Rễ).</summary>
+        public void SetSink(float t01) => _sink = Mathf.Clamp01(t01);
+
         public void ResetVisual()
         {
             _telegraph = _air = _stretch = 0f;
             _stunned = false;
+            _sink = 0f;
             _deathStart = -1f;
             _hitTime = -10f;
             _spawnDuration = 0f;
@@ -125,7 +133,7 @@ namespace MushroomHollow.Gameplay.Enemies
             }
 
             // Di chuyển: nảy theo tốc độ; đứng yên thì "thở".
-            float speed01 = _agent != null && _agent.enabled ? Mathf.Clamp01(_agent.velocity.magnitude / Mathf.Max(0.1f, _referenceSpeed)) : 0f;
+            float speed01 = _agent != null && _agent.enabled ? Mathf.Clamp01(_agent.velocity.magnitude / Mathf.Max(0.1f, _referenceSpeed)) : ExternalSpeed01;
             _phase += Time.deltaTime * _hopFrequency * Mathf.Lerp(0.5f, 1.4f, speed01) * Mathf.PI * 2f;
             float wave = Mathf.Sin(_phase);
             offset.y += Mathf.Abs(wave) * _hopHeight * speed01;
@@ -164,6 +172,12 @@ namespace MushroomHollow.Gameplay.Enemies
                 float s = t < 0.2f ? 1f + t : Mathf.Lerp(1.2f, 0f, (t - 0.2f) / 0.8f);
                 scale *= Mathf.Max(0.001f, s);
                 offset.y -= t * 0.2f;
+            }
+
+            if (_sink > 0f)
+            {
+                scale = Vector3.Scale(scale, new Vector3(1f + 0.2f * _sink, Mathf.Max(0.02f, 1f - _sink), 1f + 0.2f * _sink));
+                offset.y -= 0.25f * _sink;
             }
 
             _root.localScale = Vector3.Scale(_baseScale, scale);

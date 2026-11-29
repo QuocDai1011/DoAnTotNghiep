@@ -78,6 +78,15 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
         public Health Target => _perception != null ? _perception.Target : null;
         public IReadOnlyList<SlimeKingFragment> Fragments => _fragments;
 
+        // ---------- Co-op (T17) ----------
+        public const byte CueSlam = 1, CueGlobs = 2;
+
+        /// <summary>Máy không phải Master: không chạy cây hành vi, chỉ diễn lại theo ảnh chụp + cue kỹ năng của Master.</summary>
+        public bool IsPuppet { get; private set; }
+
+        /// <summary>Master ra kỹ năng (id, điểm, seed) – mạng gửi cho các máy khác diễn lại.</summary>
+        public event System.Action<byte, Vector3, int> SkillCue;
+
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
@@ -113,7 +122,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
         {
             _home = transform.position;
             _active = true;
-            _agent.enabled = true;
+            _agent.enabled = !IsPuppet;
             if (_visual != null) _visual.PlaySpawn(0.8f);
             _tree.Register();
         }
@@ -157,6 +166,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             if (!_active) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (IsPuppet) { _leap.Update(dt); return; }
             // Boss chỉ có một con nên cây chạy mỗi khung hình (đòn cần chính xác theo khung hình);
             // quái thường dùng FSM 10 lần/giây.
             if (!_health.IsDead && _perception != null) _perception.Tick(Time.time, dt);
@@ -180,6 +190,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             Stop();
             Health t = Target;
             _leap.Start(t.transform.position, () => t != null ? t.transform.position : transform.position);
+            SkillCue?.Invoke(CueSlam, t.transform.position, 0);
         }
 
         private BtStatus SlamTick(float dt) => _leap.IsRunning ? BtStatus.Running : BtStatus.Success;
@@ -218,9 +229,16 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
 
         private void FireGlobs()
         {
+            int seed = Random.Range(1, int.MaxValue);
+            FireGlobs(seed);
+            SkillCue?.Invoke(CueGlobs, transform.position, seed);
+        }
+
+        private void FireGlobs(int seed)
+        {
             if (_globPrefab == null) return;
             DamageInfo d = Damage(_globDamage, 3f);
-            float offset = Random.Range(0f, 360f / _globCount);
+            float offset = new SeededRandom(seed).Range(0f, 360f / _globCount);
             for (int i = 0; i < _globCount; i++)
             {
                 Vector3 dir = Quaternion.Euler(0f, offset + i * 360f / _globCount, 0f) * Vector3.forward;
@@ -347,6 +365,68 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
         {
             if (_visualRoot != null) _visualRoot.gameObject.SetActive(on);
             if (_hurtboxCollider != null) _hurtboxCollider.enabled = on;
+        }
+
+        // ---------- Con rối (co-op) ----------
+
+        public void SetPuppet(bool on)
+        {
+            if (IsPuppet == on) return;
+            IsPuppet = on;
+            if (on)
+            {
+                _leap.Cancel();
+                Stop();
+                if (_agent.enabled) _agent.enabled = false;
+                foreach (SlimeKingFragment f in _fragments) f.SetPuppet(true);
+                return;
+            }
+            // Master mới tiếp quản giữa trận: AI chạy tiếp từ trạng thái hiện tại.
+            if (_active && !_health.IsDead)
+            {
+                _agent.enabled = true;
+                if (_agent.isOnNavMesh) _agent.Warp(transform.position);
+            }
+            foreach (SlimeKingFragment f in _fragments) f.SetPuppet(false);
+        }
+
+        /// <summary>Diễn lại kỹ năng Master vừa ra. Sát thương của bản diễn bị NetGate chặn.</summary>
+        public void PuppetCue(byte id, Vector3 point, int seed)
+        {
+            if (!IsPuppet || !_active || _health.IsDead) return;
+            switch (id)
+            {
+                case CueSlam:
+                    _leap.Cancel();
+                    _leap.Start(point, () => point);
+                    break;
+                case CueGlobs:
+                    FireGlobs(seed);
+                    break;
+            }
+        }
+
+        /// <summary>Con rối theo phase / nhập-tách của Master.</summary>
+        public void PuppetPhase(int phase, bool merged)
+        {
+            if (!IsPuppet || _health.IsDead) return;
+            if (phase == 2 && Phase == 1)
+            {
+                _leap.Cancel();
+                CameraShake.Shake(0.8f);
+                Split();
+                Phase = 2;
+                foreach (SlimeKingFragment f in _fragments) f.SetPuppet(true);
+            }
+            if (Phase != 2 || merged == Merged) return;
+            Merged = merged;
+            SetBodyVisible(merged);
+            foreach (SlimeKingFragment f in _fragments)
+            {
+                f.gameObject.SetActive(!merged);
+                if (!merged) f.GetComponentInChildren<EnemyVisual>()?.PlaySpawn(0.3f);
+            }
+            if (merged) { _visual?.PlaySpawn(0.25f); CameraShake.Shake(0.5f); }
         }
 
         // ---------- Miễn sát thương lúc tách ----------

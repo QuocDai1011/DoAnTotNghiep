@@ -11,7 +11,7 @@ namespace MushroomHollow.UI.Hud
 {
     /// <summary>
     /// Màn kết thúc run (GDD mục 10): "HOÀN THÀNH" hoặc "GỤC NGÃ", thời gian, số quái hạ, tầng đạt, Bào Tử nhận
-    /// (100% khi thắng, 60% khi gục ngã), Hạt Vàng, vật phẩm/phước lành; nút Chơi lại / Thoát.
+    /// (100% khi thắng, 60% khi gục ngã) và tổng trong kho, Hạt Vàng, vật phẩm/phước lành; nút Chơi lại / Về làng.
     /// Hiện đường dẫn file log CSV để người tổ chức playtest thu thập.
     /// </summary>
     public sealed class RunEndPanel : MonoBehaviour
@@ -49,6 +49,8 @@ namespace MushroomHollow.UI.Hud
                 $"Sát thương gây ra / nhận vào: <b>{s.DamageDealt}</b> / <b>{s.DamageTaken}</b>\n" +
                 $"Hạt Vàng nhặt: <b>{s.GoldEarned}</b> · Vật phẩm: <b>{s.Items}</b> · Phước lành: <b>{s.Boons}</b>\n" +
                 $"Bào Tử nhận: <b><color=#d9b3ff>{spores}</color></b>" +
+                (s.SporesBanked != s.SporesKept ? $" → <b><color=#d9b3ff>+{s.SporesBanked}</color></b> (Phúc Lành Của Rêu)" : "") +
+                $" · Trong kho: <b><color=#d9b3ff>{s.SporesTotal}</color></b>" +
                 (s.Victory ? "" : $"\nGục ngã vì: {s.CauseOfDeath}");
             _log.text = string.IsNullOrEmpty(e.LogPath) ? "" : $"Đã ghi log: {e.LogPath}";
             _root.SetActive(true);
@@ -74,6 +76,12 @@ namespace MushroomHollow.UI.Hud
             if (RunManager.Instance != null) RunManager.Instance.Quit();
         }
 
+        public void ReturnToVillage()
+        {
+            _root.SetActive(false);
+            if (RunManager.Instance != null) RunManager.Instance.ReturnToVillage();
+        }
+
         private void Build()
         {
             _root = UiKit.Canvas("RunEnd", transform, 60, raycast: true);
@@ -91,7 +99,7 @@ namespace MushroomHollow.UI.Hud
             _log.textWrappingMode = TextWrappingModes.Normal;
             _log.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(860f, 50f));
             _retry = MakeButton(panel, "Chơi lại", new Vector2(-150f, 40f), Retry);
-            Button quit = MakeButton(panel, "Thoát", new Vector2(150f, 40f), Quit);
+            Button quit = MakeButton(panel, "Về làng", new Vector2(150f, 40f), ReturnToVillage);
             var nav = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = quit, selectOnLeft = quit };
             _retry.navigation = nav;
             quit.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _retry, selectOnRight = _retry };

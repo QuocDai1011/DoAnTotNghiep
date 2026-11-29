@@ -71,7 +71,47 @@ namespace MushroomHollow.Gameplay.Combat
             _current = _maxHealth;
         }
 
+        /// <summary>
+        /// Bản sao nhân vật của người chơi máy khác (co-op T17): máu chép từ mạng, sát thương lên nó được
+        /// <see cref="NetGate"/> chuyển cho máy chủ nhân vật thay vì trừ tại chỗ.
+        /// </summary>
+        public bool IsProxy { get; set; }
+
         public DamageResult ApplyDamage(in DamageInfo info)
+        {
+            if (NetGate.Current != null && NetGate.Current.InterceptDamage(this, info, out DamageResult routed)) return routed;
+            return ApplyDamageCore(info, predicted: false);
+        }
+
+        /// <summary>Áp sát thương bỏ qua cổng mạng (mạng gọi khi nhận sát thương đã được Master/chủ nhân vật xác nhận).</summary>
+        public DamageResult ApplyDamageAuthoritative(in DamageInfo info) => ApplyDamageCore(info, predicted: false);
+
+        /// <summary>
+        /// Sát thương "dự đoán" lên quái ở máy không phải Master: phát đủ hiệu ứng trúng đòn (số sát thương, nháy, hút máu...)
+        /// và trừ máu tạm, nhưng không bao giờ hạ gục – Master quyết định, ảnh chụp phòng ghi đè máu sau.
+        /// </summary>
+        public DamageResult ApplyPredicted(in DamageInfo info) => ApplyDamageCore(info, predicted: true);
+
+        /// <summary>Đặt máu theo trạng thái mạng (không phát sự kiện).</summary>
+        public void SetNetworkHealth(int current, int max)
+        {
+            EnsureInitialized();
+            if (max > 0) _maxHealth = max;
+            _current = Mathf.Clamp(current, IsDead ? 0 : 1, _maxHealth);
+        }
+
+        /// <summary>Hạ gục theo lệnh mạng (Master báo quái chết / chủ nhân vật báo đã gục).</summary>
+        public void NetworkKill(GameObject killer)
+        {
+            EnsureInitialized();
+            if (IsDead) return;
+            _current = 0;
+            IsDead = true;
+            Died?.Invoke(this);
+            EventBus.Publish(new HealthDied(this, killer));
+        }
+
+        private DamageResult ApplyDamageCore(in DamageInfo info, bool predicted)
         {
             EnsureInitialized();
             if (IsDead || info.BaseDamage <= 0f) return new DamageResult { Blocked = true, RemainingHealth = _current };
@@ -100,7 +140,7 @@ namespace MushroomHollow.Gameplay.Combat
                 amount -= absorbed;
                 ShieldChanged?.Invoke(this);
             }
-            _current = Mathf.Max(0, _current - amount);
+            _current = Mathf.Max(predicted ? 1 : 0, _current - amount);
             bool killed = _current == 0;
             if (killed) IsDead = true;
 

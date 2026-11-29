@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_OakHeart
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.oak_heart
+  _nameKey: item.oak_heart
+  _displayName: "Tim G\u1ED7 S\u1ED3i"
+  _description: "+30 m\xE1u t\u1ED1i \u0111a v\xE0 +5% gi\xE1p."
+  _rarity: 1
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458028
+  - rid: 6561942135781458029
+  _unlockedByDefault: 0
+  _unlockCost: 120
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458028
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 0
+        Amount: 30
+        PerExtraStack: 30
+    - rid: 6561942135781458029
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 5
+        Amount: 0.05
+        PerExtraStack: 0.05

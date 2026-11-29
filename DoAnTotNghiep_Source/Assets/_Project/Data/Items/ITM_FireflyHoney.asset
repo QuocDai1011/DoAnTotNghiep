@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_FireflyHoney
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.firefly_honey
+  _nameKey: item.firefly_honey
+  _displayName: "M\u1EADt Ong \u0110om \u0110\xF3m"
+  _description: "3 s kh\xF4ng tr\xFAng \u0111\xF2n: h\u1ED3i 1% m\xE1u t\u1ED1i \u0111a
+    m\u1ED7i gi\xE2y (+0,5% m\u1ED7i l\u1EA7n nh\u1EB7t th\xEAm)."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458023
+  _unlockedByDefault: 0
+  _unlockCost: 80
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458023
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 21
+        Amount: 0.01
+        PerExtraStack: 0.005

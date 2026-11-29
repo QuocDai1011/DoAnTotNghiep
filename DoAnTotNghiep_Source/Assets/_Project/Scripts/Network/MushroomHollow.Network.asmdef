@@ -4,11 +4,12 @@
     "references": [
         "MushroomHollow.Data",
         "MushroomHollow.Core",
-        "MushroomHollow.Gameplay"
+        "MushroomHollow.Gameplay",
+        "Fusion.Unity"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
-    "allowUnsafeCode": false,
+    "allowUnsafeCode": true,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,

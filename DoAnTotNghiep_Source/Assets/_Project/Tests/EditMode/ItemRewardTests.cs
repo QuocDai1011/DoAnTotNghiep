@@ -27,16 +27,16 @@ namespace MushroomHollow.Tests.EditMode
         }
 
         [Test]
-        public void Database_Has12Items6Boons_UniqueIds()
+        public void Database_Has30Items6Boons_UniqueIds()
         {
             Assert.IsNotNull(Db, "Thiếu Resources/GameDatabase");
-            Assert.AreEqual(12, Db.Items.Count);
+            Assert.AreEqual(30, Db.Items.Count, "T15: đủ 30 vật phẩm");
             Assert.AreEqual(6, Db.Boons.Count);
             var ids = Db.Items.Select(i => i.Id).Concat(Db.Boons.Select(b => b.Id)).ToList();
             Assert.AreEqual(ids.Count, ids.Distinct().Count(), "Id phải duy nhất");
-            Assert.AreEqual(5, Db.Items.Count(i => i.Rarity == ItemRarity.Common), "5 Thường");
-            Assert.AreEqual(5, Db.Items.Count(i => i.Rarity == ItemRarity.Rare), "5 Hiếm");
-            Assert.AreEqual(2, Db.Items.Count(i => i.Rarity == ItemRarity.Legendary), "2 Huyền thoại");
+            Assert.AreEqual(18, Db.Items.Count(i => i.Rarity == ItemRarity.Common), "18 Thường");
+            Assert.AreEqual(9, Db.Items.Count(i => i.Rarity == ItemRarity.Rare), "9 Hiếm");
+            Assert.AreEqual(3, Db.Items.Count(i => i.Rarity == ItemRarity.Legendary), "3 Huyền thoại");
             foreach (BoonDefinition b in Db.Boons) Assert.IsNotNull(b.Ability, b.Id);
         }
 

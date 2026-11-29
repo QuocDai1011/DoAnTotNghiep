@@ -61,7 +61,16 @@ namespace MushroomHollow.Editor.Dungeon
         internal static Material s_ground, s_wall, s_gate, s_icon, s_obstacle, s_portal, s_water;
 
         [MenuItem("Mushroom Hollow/Dungeon/Build Floor 1 Room Templates + Dungeon Scene")]
-        public static void BuildMenu() => Debug.Log("[RoomTemplateBuilder]\n" + Build());
+        public static void BuildMenu()
+        {
+            // Lệnh này dựng lại phòng Tầng 1 + scene Dungeon từ đầu, xóa những gì các builder sau đã gắn
+            // (trận boss T9, cửa hàng/suối/RunManager T10, Tầng 2–3). Phải chạy lại cả chuỗi builder sau nó.
+            if (!EditorUtility.DisplayDialog("Dựng lại Tầng 1 + scene Dungeon?",
+                    "Sẽ GHI ĐÈ phòng mẫu Tầng 1 và scene Dungeon, làm mất trận boss, cửa hàng, suối, RunManager, Tầng 2–3 trong scene.\n" +
+                    "Sau đó phải chạy lại: Enemies → Build Beetle + Slime King Boss, Items, Run, Floor 2, Floor 3.",
+                    "Vẫn dựng lại", "Hủy")) return;
+            Debug.Log("[RoomTemplateBuilder]\n" + Build());
+        }
 
         public static string Build()
         {

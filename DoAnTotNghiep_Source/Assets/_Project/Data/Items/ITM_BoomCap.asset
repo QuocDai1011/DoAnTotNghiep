@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_BoomCap
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.boom_cap
+  _nameKey: item.boom_cap
+  _displayName: "N\u1EA5m N\u1ED5 Bom"
+  _description: "Qu\xE1i b\u1ECB h\u1EA1 c\xF3 20% c\u01A1 h\u1ED9i ph\xE1t n\u1ED5,
+    g\xE2y 20 s\xE1t th\u01B0\u01A1ng quanh 2,5 m (+10% m\u1ED7i l\u1EA7n nh\u1EB7t
+    th\xEAm)."
+  _rarity: 1
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458024
+  _unlockedByDefault: 0
+  _unlockCost: 100
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458024
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 22
+        Amount: 0.2
+        PerExtraStack: 0.1

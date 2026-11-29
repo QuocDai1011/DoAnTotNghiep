@@ -10,6 +10,7 @@ using MushroomHollow.Gameplay.Enemies;
 using MushroomHollow.Gameplay.Enemies.Boss;
 using MushroomHollow.Gameplay.Interaction;
 using MushroomHollow.Gameplay.Items;
+using MushroomHollow.Gameplay.Meta;
 using MushroomHollow.Gameplay.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,17 +27,21 @@ namespace MushroomHollow.Gameplay.Run
 
     /// <summary>
     /// Điều phối một lượt chơi (run) trong scene Dungeon:
-    /// - Đầu run: bảng chọn lớp (3 lớp), chọn xong mới bắt đầu tính giờ.
+    /// - Đầu run: dùng lớp đã chọn ở làng (T14); vào thẳng scene Dungeon chưa chọn lớp thì hiện bảng chọn lớp.
+    /// - Tiến trình vĩnh viễn (T14): túi quả máu mang theo, bộ đếm quái/boss/tầng, nhiệm vụ, cộng Bào Tử vào kho khi kết thúc.
     /// - Đếm số liệu: quái hạ, phòng dọn, sát thương gây/nhận, Hạt Vàng, Bào Tử (boss 30, phòng Tinh anh 10).
     /// - Thắng: qua cổng tầng cuối (bản M2: Tầng 1). Thua: người chơi hết máu (sau khi vật phẩm hồi sinh không cứu được).
     /// - Kết thúc: dừng thời gian, ghi log CSV, phát <see cref="RunEnded"/> cho UI; "Chơi lại" nạp lại scene với seed mới.
-    /// Bào Tử chưa được lưu (SaveService làm ở T15).
+    /// Kết thúc run: "Về làng" (GameManager → Hub) hoặc "Chơi lại".
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RunManager : MonoBehaviour
     {
         [SerializeField] private FloorManager _floor;
         [SerializeField] private bool _askClassAtStart = true;
+        [Tooltip("Dùng lớp đã chọn ở tượng Cây Mẹ trong làng (bỏ qua bảng chọn lớp).")]
+        [SerializeField] private bool _useVillageClass = true;
+        [SerializeField] private string _villageScene = "Village";
         [SerializeField] private float _deathDelay = 1.6f;
         [SerializeField] private int _bossSpores = 30;
         [SerializeField] private int _eliteSpores = 10;
@@ -49,6 +54,7 @@ namespace MushroomHollow.Gameplay.Run
         private string _lastHitBy = "";
         private bool _ended;
         private bool _gateHeld;
+        private bool _potionUsed;
 
         public static RunManager Instance { get; private set; }
         public bool HasEnded => _ended;
@@ -70,6 +76,8 @@ namespace MushroomHollow.Gameplay.Run
             EventBus.Subscribe<RoomCleared>(OnRoomCleared);
             EventBus.Subscribe<BossDefeated>(OnBossDefeated);
             EventBus.Subscribe<FinalFloorCleared>(OnFinalFloor);
+            EventBus.Subscribe<PotionUsed>(OnPotionUsed);
+            EventBus.Subscribe<QuestCompleted>(OnQuestCompleted);
         }
 
         private void OnDisable()
@@ -80,6 +88,8 @@ namespace MushroomHollow.Gameplay.Run
             EventBus.Unsubscribe<RoomCleared>(OnRoomCleared);
             EventBus.Unsubscribe<BossDefeated>(OnBossDefeated);
             EventBus.Unsubscribe<FinalFloorCleared>(OnFinalFloor);
+            EventBus.Unsubscribe<PotionUsed>(OnPotionUsed);
+            EventBus.Unsubscribe<QuestCompleted>(OnQuestCompleted);
             if (Instance == this) Instance = null;
             if (_gateHeld) { InputGate.Pop(); _gateHeld = false; }
         }
@@ -88,7 +98,7 @@ namespace MushroomHollow.Gameplay.Run
         {
             get
             {
-                if (_player == null && CombatRegistry.Players.Count > 0) _player = CombatRegistry.Players[0];
+                if (_player == null) _player = CombatRegistry.LocalPlayer;
                 return _player;
             }
         }
@@ -96,31 +106,57 @@ namespace MushroomHollow.Gameplay.Run
         // ---------- Bắt đầu run ----------
         private void OnFloorBuilt(FloorBuilt e)
         {
-            if (_startTime >= 0f || _ended) return; // chỉ lần ghép tầng đầu tiên
+            if (!_ended && e.Manager != null)
+            {
+                MetaProgress.SetMax("best_floor", e.Manager.Floor);
+                MetaProgress.RecordQuest(QuestKind.ReachFloor, "", e.Manager.Floor, absolute: true);
+            }
+            if (_startTime >= 0f || _ended) return; // phần dưới chỉ chạy ở lần ghép tầng đầu tiên
             if (Player != null && Player.TryGetComponent(out Wallet w)) w.Changed += OnGold;
-            if (_askClassAtStart && Player != null && Player.TryGetComponent(out PlayerClass pc)) AskClass(pc);
+            if (Player != null && Player.TryGetComponent(out PotionPouch pouch)) pouch.Count = MetaProgress.Level(UpgradeCatalog.StartPotion);
+            PlayerClass pc = Player != null ? Player.GetComponent<PlayerClass>() : null;
+            if (pc != null && _useVillageClass && TryApplyVillageClass(pc)) _startTime = Time.unscaledTime;
+            else if (_askClassAtStart && pc != null) AskClass(pc);
             else _startTime = Time.unscaledTime;
+        }
+
+        private static bool TryApplyVillageClass(PlayerClass pc)
+        {
+            string id = MetaProgress.SelectedClassId;
+            if (string.IsNullOrEmpty(id)) return false;
+            var cls = GameDatabase.Instance != null ? GameDatabase.Instance.Find<ClassDefinition>(id) : null;
+            if (cls == null) return false;
+            if (pc.Current != cls) pc.Apply(cls);
+            return true;
         }
 
         private void AskClass(PlayerClass pc)
         {
+            ChoiceOption[] options = ClassOptions(out List<ClassDefinition> classes);
+            if (options.Length == 0) { _startTime = Time.unscaledTime; return; }
+            IsChoosingClass = true;
+            EventBus.Publish(new ChoiceRequested(this, "Chọn lớp nhân vật", options, i =>
+            {
+                pc.Apply(classes[i]);
+                MetaProgress.SelectedClassId = classes[i].Id;
+                IsChoosingClass = false;
+                _startTime = Time.unscaledTime;
+            }, cancellable: false));
+        }
+
+        /// <summary>Thẻ chọn lớp (Kiếm Sĩ, Cung Thủ, Pháp Sư) dùng chung cho đầu run và tượng Cây Mẹ ở làng.</summary>
+        public static ChoiceOption[] ClassOptions(out List<ClassDefinition> classes)
+        {
             GameDatabase db = GameDatabase.Instance;
-            if (db == null || db.Classes.Count == 0) { _startTime = Time.unscaledTime; return; }
-            var classes = new List<ClassDefinition>(db.Classes);
-            classes.Sort((a, b) => Order(a).CompareTo(Order(b))); // Kiếm Sĩ, Cung Thủ, Pháp Sư
+            classes = db != null ? new List<ClassDefinition>(db.Classes) : new List<ClassDefinition>();
+            classes.Sort((a, b) => Order(a).CompareTo(Order(b)));
             var options = new ChoiceOption[classes.Count];
             for (int i = 0; i < classes.Count; i++)
             {
                 ClassDefinition c = classes[i];
                 options[i] = new ChoiceOption(c.DisplayName, $"{c.MaxHealth} máu · {EnergyName(c)}", Describe(c), ClassColor(c));
             }
-            IsChoosingClass = true;
-            EventBus.Publish(new ChoiceRequested(this, "Chọn lớp nhân vật", options, i =>
-            {
-                pc.Apply(classes[i]);
-                IsChoosingClass = false;
-                _startTime = Time.unscaledTime;
-            }, cancellable: false));
+            return options;
         }
 
         private static int Order(ClassDefinition c) => c.Id switch { "class.swordsman" => 0, "class.archer" => 1, _ => 2 };
@@ -149,7 +185,18 @@ namespace MushroomHollow.Gameplay.Run
         // ---------- Số liệu ----------
         private void OnGold(Wallet w, int delta)
         {
-            if (delta > 0) _gold += delta;
+            if (delta <= 0) return;
+            _gold += delta;
+            MetaProgress.RecordQuest(QuestKind.CollectGold, "", delta);
+        }
+
+        private void OnPotionUsed(PotionUsed e) => _potionUsed = true;
+
+        private void OnQuestCompleted(QuestCompleted e)
+        {
+            if (Player == null || e.Quest == null) return;
+            EventBus.Publish(new FloatingText($"Xong nhiệm vụ: {e.Quest.Text} (+{e.Quest.Reward} Bào Tử)",
+                Player.transform.position + Vector3.up * 2.5f, new Color(0.85f, 0.7f, 1f)));
         }
 
         private void OnDamaged(HealthDamaged e)
@@ -169,7 +216,14 @@ namespace MushroomHollow.Gameplay.Run
         private void OnDied(HealthDied e)
         {
             if (_ended || e.Target == null) return;
-            if (e.Target.Team == Team.Enemy && e.Target.GetComponent<EnemyBrain>() != null) _kills++;
+            if (e.Target.Team == Team.Enemy && e.Target.TryGetComponent(out EnemyBrain brain))
+            {
+                _kills++;
+                string id = brain.Definition != null ? brain.Definition.Id : "";
+                MetaProgress.Count("kill." + id);   // bộ sưu tập quái (Chú Ốc Sên)
+                MetaProgress.Count("kills");
+                MetaProgress.RecordQuest(QuestKind.KillEnemy, id, 1);
+            }
             if (e.Target == Player && Player.GetComponent<DebugAutoRevive>() == null) _deathAt = Time.unscaledTime + _deathDelay;
         }
 
@@ -177,13 +231,21 @@ namespace MushroomHollow.Gameplay.Run
         {
             if (_ended) return;
             _rooms++;
+            MetaProgress.RecordQuest(QuestKind.ClearRooms, "", 1);
             RoomInstance room = e.Room != null ? e.Room.GetComponentInParent<RoomInstance>() : null;
             if (room != null && room.Node != null && room.Node.Type == RoomType.Elite) _spores += _eliteSpores;
         }
 
         private void OnBossDefeated(BossDefeated e)
         {
-            if (!_ended) _spores += _bossSpores;
+            if (_ended) return;
+            _spores += _bossSpores;
+            string id = e.Health != null && e.Health.TryGetComponent(out IBossController boss) ? boss.Id : "";
+            if (string.IsNullOrEmpty(id)) return;
+            MetaProgress.Count("boss." + id);
+            MetaProgress.SetFlag("story." + id); // hạ boss lần đầu: mở đoạn hội thoại mới ở làng
+            MetaProgress.RecordQuest(QuestKind.DefeatBoss, id, 1);
+            if (!_potionUsed) MetaProgress.RecordQuest(QuestKind.BossNoPotion, id, 1);
         }
 
         private void OnFinalFloor(FinalFloorCleared e) => End(victory: true);
@@ -225,9 +287,20 @@ namespace MushroomHollow.Gameplay.Run
                 CauseOfDeath = victory ? "" : _lastHitBy,
                 EndedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
             };
+            // Tiến trình vĩnh viễn: cộng Bào Tử vào kho (nhân Phúc Lành Của Rêu), đếm run, lưu file.
+            summary.SporesBanked = MetaProgress.AddSpores(summary.SporesKept);
+            MetaProgress.Count("runs");
+            if (victory)
+            {
+                MetaProgress.Count("wins");
+                MetaProgress.RecordQuest(QuestKind.WinRun, "", 1);
+            }
+            MetaProgress.Save();
+            summary.SporesTotal = MetaProgress.Spores;
             LastSummary = summary;
             string path = RunLogger.Append(summary);
             Feedback.HitStop.Cancel(); // hit-stop đang chạy sẽ trả timeScale về 1 → hủy trước khi dừng game
+            GameManager.Instance?.RequestState(GameState.RunSummary); // lớp phủ (đặt timeScale = 1 nên phải gọi trước)
             Time.timeScale = 0f;
             if (!_gateHeld) { InputGate.Push(); _gateHeld = true; }
             EventBus.Publish(new RunEnded(summary, path));
@@ -247,7 +320,21 @@ namespace MushroomHollow.Gameplay.Run
             if (_gateHeld) { InputGate.Pop(); _gateHeld = false; }
             HitStopReset();
             PoolService.ClearAll();
+            GameManager.Instance?.MarkStateWithoutLoad(GameState.Run); // nạp lại scene run: trạng thái quay về Run
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().buildIndex : 0);
+        }
+
+        /// <summary>Về làng: nhận Bào Tử đã cộng, mua nâng cấp, nhận nhiệm vụ.</summary>
+        public void ReturnToVillage()
+        {
+            Time.timeScale = 1f;
+            if (_gateHeld) { InputGate.Pop(); _gateHeld = false; }
+            HitStopReset();
+            PoolService.ClearAll();
+            GameManager gm = GameManager.Instance;
+            if (gm != null && gm.State == GameState.RunSummary && gm.RequestState(GameState.Hub)) return;
+            if (Application.CanStreamedLevelBeLoaded(_villageScene)) SceneManager.LoadScene(_villageScene);
+            else Debug.LogWarning($"[RunManager] Scene '{_villageScene}' chưa có trong Build Settings.");
         }
 
         public void Quit()

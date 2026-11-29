@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba2449c1759ff8943ad73e6fd8301c37, type: 3}
+  m_Name: ENM_MotherMold
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.EnemyDefinition
+  _id: enemy.mother_mold
+  _nameKey: enemy.mother_mold
+  _prefab: {fileID: 2123133203246021826, guid: b52e31fc953e99541897b958e15f21c1, type: 3}
+  _role: 3
+  _brain: 0
+  _budgetCost: 5
+  _groupSize: 1
+  _maxHealth: 100
+  _armor: 0
+  _damage: 0
+  _moveSpeed: 0
+  _knockbackResistance: 1
+  _detectionRadius: 12
+  _attackRange: 0.5
+  _preferredRange: 0
+  _attackCooldown: 1
+  _goldDrop: {x: 3, y: 6}

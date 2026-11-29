@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 481d591caaa190e408b3515ab7820213, type: 3}
+  m_Name: FLR_Floor3
+  m_EditorClassIdentifier: MushroomHollow.Data::MushroomHollow.Data.FloorConfig
+  _id: floor.3
+  _mainMin: 6
+  _mainMax: 7
+  _branchCount: 3
+  _branchMin: 1
+  _branchMax: 2
+  _totalMin: 10
+  _totalMax: 12
+  _eliteMinBeforeBoss: 1
+  _eliteMaxBeforeBoss: 2
+  _guaranteedShop: 1
+  _leafWeights:
+  - Type: 4
+    Weight: 45
+  - Type: 7
+    Weight: 30
+  - Type: 6
+    Weight: 25
+  _maxAttempts: 10
+  _cellSize: 30
+  _templates:
+  - {fileID: 11400000, guid: dfd42d2ea9451b6409828abd4e3b05c4, type: 2}
+  - {fileID: 11400000, guid: b2d13bc5730e5a149aa864b43a2633de, type: 2}
+  - {fileID: 11400000, guid: c096864eaadb3ad41a4907d1464705a5, type: 2}
+  - {fileID: 11400000, guid: cd124b3b4f4b1c140b3aaff1ffc2478d, type: 2}
+  - {fileID: 11400000, guid: c1dbe10b04b384947a3ac701473c25a2, type: 2}
+  - {fileID: 11400000, guid: abc744a9845ba2c4c9f6bbf7d24d6284, type: 2}
+  - {fileID: 11400000, guid: 8c5bea6f3d0c2bd44bb8dc6a9f11f9bf, type: 2}
+  - {fileID: 11400000, guid: c4412cf067f4b7c4e812742d22fbab8c, type: 2}
+  - {fileID: 11400000, guid: f27bd3642fef4724388447c1485d69f3, type: 2}
+  - {fileID: 11400000, guid: 7ba2db42beaf439498704eb4c90a72de, type: 2}
+  - {fileID: 11400000, guid: 65b0451f233f0054ab5bcba222398cc2, type: 2}
+  - {fileID: 11400000, guid: 1f4cfd7a01df3ca4d8471abfc055081a, type: 2}
+  - {fileID: 11400000, guid: 0315716f7c33bb14f8aa37497ce1a1c3, type: 2}
+  - {fileID: 11400000, guid: 9ebe1c243e41bc44da494610ce82abe8, type: 2}
+  - {fileID: 11400000, guid: 4b6535ea4ddedc24b932af8f2e60cbcd, type: 2}
+  - {fileID: 11400000, guid: 6dcd4cbc922f85b4eb08e2ba613cdaa8, type: 2}
+  _enemies:
+  - {fileID: 11400000, guid: 6d5611faf81217f4c8d94fea51f12550, type: 2}
+  - {fileID: 11400000, guid: 9fd3b75ad21e26e4db824dbaa591192c, type: 2}
+  - {fileID: 11400000, guid: 49f747a892f11b2449b30e7f70d666c1, type: 2}
+  - {fileID: 11400000, guid: f056aaf523e05fa44afe58dde6c0408b, type: 2}
+  - {fileID: 11400000, guid: a75c98fef5f2fd74fa4b2bda763c7ea1, type: 2}
+  _waveBudget: 16
+  _maxRangedPerWave: 2
+  _maxSupportPerWave: 1
+  _enemyHealthMultiplier: 2.3
+  _enemyDamageMultiplier: 1.6
+  _eliteRoomChance: 0.1
+  _displayName: "L\xF5i C\xE2y M\u1EB9"
+  _corridorFloor: {fileID: 2100000, guid: 881c1644e60a2c94e8312a6bc88cd2a2, type: 2}
+  _corridorWall: {fileID: 2100000, guid: 1300be83d13fab44b93aa60fe454f1ea, type: 2}
+  _overrideLighting: 1
+  _sunColor: {r: 1, g: 0.62, b: 0.45, a: 1}
+  _sunIntensity: 0.7
+  _ambientColor: {r: 0.3, g: 0.15, b: 0.17, a: 1}

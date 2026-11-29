@@ -265,6 +265,7 @@ MonoBehaviour:
   _biteAngle: 110
   _biteDamage: 20
   _biteWindup: 0.45
+  _biteCooldown: 1
   _webCooldown: 6
   _webCooldownP2: 5
   _webDamage: 10

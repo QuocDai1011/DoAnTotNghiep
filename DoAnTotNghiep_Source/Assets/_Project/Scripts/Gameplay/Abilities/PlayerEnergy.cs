@@ -69,6 +69,9 @@ namespace MushroomHollow.Gameplay.Abilities
             return true;
         }
 
+        /// <summary>Hệ số năng lượng nhận được (vật phẩm Hạt Năng Lượng). Chỉ nhân phần tăng từ đánh/nhận đòn/hồi mana.</summary>
+        public float GainMultiplier { get; set; } = 1f;
+
         public void Add(float amount)
         {
             if (amount != 0f) Set(Current + amount);
@@ -81,11 +84,11 @@ namespace MushroomHollow.Gameplay.Abilities
             switch (_type)
             {
                 case EnergyType.Rage:
-                    Add(_ragePerHit);
+                    Add(_ragePerHit * GainMultiplier);
                     break;
                 case EnergyType.Focus:
                     Streak++;
-                    Add(Streak >= _streakThreshold ? _focusPerStreakHit : _focusPerHit);
+                    Add((Streak >= _streakThreshold ? _focusPerStreakHit : _focusPerHit) * GainMultiplier);
                     break;
             }
         }
@@ -100,7 +103,7 @@ namespace MushroomHollow.Gameplay.Abilities
         {
             if (result.Amount <= 0) return;
             _lastCombatTime = Time.time;
-            if (_type == EnergyType.Rage) Add(result.Amount * _ragePerDamageTaken);
+            if (_type == EnergyType.Rage) Add(result.Amount * _ragePerDamageTaken * GainMultiplier);
         }
 
         private void Update()
@@ -110,7 +113,7 @@ namespace MushroomHollow.Gameplay.Abilities
             switch (_type)
             {
                 case EnergyType.Mana:
-                    if (Current < _max) Add(_manaRegenPerSecond * dt);
+                    if (Current < _max) Add(_manaRegenPerSecond * GainMultiplier * dt);
                     break;
                 case EnergyType.Rage:
                     if (Current > 0f && Time.time - _lastCombatTime > _rageDecayDelay) Add(-_rageDecayPerSecond * dt);

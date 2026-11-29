@@ -81,6 +81,8 @@ namespace MushroomHollow.Data
         [SerializeField, Min(0.1f)] private float _enemyHealthMultiplier = 1f;
         [Tooltip("GDD mục 3: sát thương quái ×1,0 / ×1,3 / ×1,6 theo tầng (không áp cho boss).")]
         [SerializeField, Min(0.1f)] private float _enemyDamageMultiplier = 1f;
+        [Tooltip("Tỉ lệ phòng chiến đấu thường có 1 quái tinh anh (T15: Tầng 2–3 = 10%). Phòng Tinh anh luôn có mỗi đợt 1 con.")]
+        [SerializeField, Range(0f, 1f)] private float _eliteRoomChance;
 
         [Header("Không khí của tầng")]
         [SerializeField] private string _displayName = "Rừng Nấm";
@@ -112,6 +114,7 @@ namespace MushroomHollow.Data
         public int MaxSupportPerWave => _maxSupportPerWave;
         public float EnemyHealthMultiplier => _enemyHealthMultiplier;
         public float EnemyDamageMultiplier => _enemyDamageMultiplier;
+        public float EliteRoomChance => _eliteRoomChance;
         public string DisplayName => _displayName;
         public Material CorridorFloor => _corridorFloor;
         public Material CorridorWall => _corridorWall;

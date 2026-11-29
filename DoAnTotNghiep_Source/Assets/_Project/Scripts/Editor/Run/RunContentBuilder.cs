@@ -31,6 +31,10 @@ namespace MushroomHollow.Editor.Run
         private const string FallbackFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset";
         public const string BuildDir = "Builds/Playtest1";
         public const string BuildVersion = "0.2.0";
+        public const string BuildDir2 = "Builds/Playtest2";
+        public const string BuildVersion2 = "0.3.0";
+        public const string BuildDirAlpha = "Builds/Alpha";
+        public const string BuildVersionAlpha = "0.3.1";
 
         private static readonly Dictionary<string, string> AbilityNames = new()
         {
@@ -146,20 +150,31 @@ namespace MushroomHollow.Editor.Run
         public static void BuildPlaytestMenu() => Debug.Log("[RunContentBuilder] " + BuildPlaytest());
 
         /// <summary>Build bản Windows 64-bit, chỉ gồm scene Dungeon (mở thẳng vào run). Bản release: không có phím debug.</summary>
-        public static string BuildPlaytest()
+        public static string BuildPlaytest() => BuildPlaytest(BuildDir, BuildVersion);
+
+        [MenuItem("Mushroom Hollow/Build/Alpha M3 (Windows)")]
+        public static void BuildAlphaMenu() => Debug.Log("[RunContentBuilder] " + BuildPlaytest(BuildDirAlpha, BuildVersionAlpha));
+
+        [MenuItem("Mushroom Hollow/Build/Playtest 2 – 3 tầng (Windows)")]
+        public static void BuildPlaytest2Menu() => Debug.Log("[RunContentBuilder] " + BuildPlaytest(BuildDir2, BuildVersion2));
+
+        /// <summary>T13: bản v0.3 chơi trọn 3 tầng (Rừng Nấm → Hang Pha Lê → Lõi Cây Mẹ).</summary>
+        public static string BuildPlaytest(string dir, string version)
         {
             PlayerSettings.productName = "Mushroom Hollow";
             PlayerSettings.companyName = "DoAnTotNghiep";
-            PlayerSettings.bundleVersion = BuildVersion;
+            PlayerSettings.bundleVersion = version;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.resizableWindow = true;
-            Directory.CreateDirectory(BuildDir);
+            Directory.CreateDirectory(dir);
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { DungeonScene },
-                locationPathName = BuildDir + "/MushroomHollow.exe",
+                // T14: vào game ở làng (Village), xuống hầm qua cổng (Dungeon).
+                // T15: MainMenu (chọn khe lưu) → Village → Dungeon; scene nào chưa có thì bỏ qua.
+                scenes = System.Array.FindAll(new[] { Root + "Scenes/MainMenu.unity", Root + "Scenes/Village.unity", DungeonScene }, System.IO.File.Exists),
+                locationPathName = dir + "/MushroomHollow.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None,
             };

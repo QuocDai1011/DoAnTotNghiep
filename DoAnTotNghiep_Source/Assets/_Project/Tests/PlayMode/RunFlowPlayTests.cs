@@ -43,6 +43,7 @@ namespace MushroomHollow.Tests.PlayMode
 
         private IEnumerator SetUpRun(bool askClass, int seed = 777)
         {
+            MushroomHollow.Gameplay.Meta.MetaProgress.UseStore(new MushroomHollow.Gameplay.Meta.MemoryMetaStore()); // mỗi test một tiến trình mới (không mang lớp đã chọn sang)
             _logDir = Path.Combine(Path.GetTempPath(), "mh_run_" + System.Guid.NewGuid().ToString("N"));
             RunLogger.DirectoryOverride = _logDir;
 

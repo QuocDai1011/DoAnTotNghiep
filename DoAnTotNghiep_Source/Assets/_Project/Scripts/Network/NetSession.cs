@@ -1,0 +1,305 @@
+using System;
+using System.Threading.Tasks;
+using Fusion;
+using MushroomHollow.Core;
+using MushroomHollow.Gameplay.Combat;
+using MushroomHollow.Gameplay.Dungeon;
+using MushroomHollow.Gameplay.Village;
+using UnityEngine;
+
+namespace MushroomHollow.Network
+{
+    public enum NetStatus { Offline, Connecting, InRoom, Failed }
+
+    /// <summary>
+    /// NetBootstrap của T16: tạo/hủy NetworkRunner của Fusion 2. Chơi đơn = GameMode.Single, co-op = GameMode.Shared với
+    /// SessionName là mã phòng 6 ký tự (region cố định "asia" trong PhotonAppSettings). Nằm trên PF_Core_Services (sống suốt game).
+    /// Cài <see cref="IPartySession"/> để cổng hầm ngục biết luật của nhóm: chỉ chủ phòng mở, khi mọi người đã Sẵn sàng.
+    /// </summary>
+    public sealed class NetSession : MonoBehaviour, IPartySession
+    {
+        public const int MaxPlayers = 4;
+
+        [SerializeField] private NetworkObject _lobbyPlayerPrefab;
+        [Tooltip("Ảnh chụp phòng (T17) – Master Client object, Master sinh khi vào hầm ngục.")]
+        [SerializeField] private NetworkObject _roomStatePrefab;
+
+        private NetworkRunner _runner;
+        private bool _busy;
+        private NetCombat _combat;
+
+        /// <summary>
+        /// Chơi đơn tự chạy qua GameMode.Single khi ở làng / hầm ngục (T17: một đường code cho chơi đơn và co-op).
+        /// Test PlayMode tắt đi để không tạo NetworkRunner trong mọi test.
+        /// </summary>
+        public static bool AutoSingle { get; set; } = true;
+
+        /// <summary>Lỗi tạo/vào phòng gần nhất (Đá Liên Lạc hiện lại), rỗng khi vào phòng thành công.</summary>
+        public string LastError { get; private set; } = string.Empty;
+
+        public static NetSession Instance { get; private set; }
+
+        public NetStatus Status { get; private set; } = NetStatus.Offline;
+        /// <summary>Mã phòng đang ở (rỗng khi chơi đơn / chưa vào).</summary>
+        public string Code { get; private set; } = string.Empty;
+        /// <summary>Dòng trạng thái cho UI ("Đang kết nối...", lỗi).</summary>
+        public string Message { get; private set; } = string.Empty;
+        public NetworkRunner Runner => _runner;
+        public bool IsShared => Status == NetStatus.InRoom && _runner != null && _runner.GameMode == GameMode.Shared;
+        public bool IsMaster => _runner != null && _runner.IsRunning && (_runner.IsSharedModeMasterClient || _runner.GameMode == GameMode.Single);
+
+        public event Action Changed;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(this); return; }
+            Instance = this;
+            PartySession.Current = this;
+            _combat = new NetCombat(this);
+            NetGate.Current = _combat;
+        }
+
+        private void OnEnable() => EventBus.Subscribe<FloorBuilt>(OnFloorBuilt);
+        private void OnDisable() => EventBus.Unsubscribe<FloorBuilt>(OnFloorBuilt);
+
+        /// <summary>Tầng mới ghép xong: máy không phải Master đặt phòng/boss vào chế độ con rối ngay (trước khi ai bước vào phòng).</summary>
+        private void OnFloorBuilt(FloorBuilt e)
+        {
+            if (_runner != null && _runner.IsRunning && _runner.GameMode == GameMode.Shared && !_runner.IsSharedModeMasterClient)
+                NetRoomState.ApplyPuppetMode(e.Manager, true);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Instance = null;
+            if (ReferenceEquals(PartySession.Current, this)) PartySession.Current = null;
+            if (ReferenceEquals(NetGate.Current, _combat)) NetGate.Current = null;
+            if (_runner != null) _ = _runner.Shutdown();
+        }
+
+        private void Update()
+        {
+            if (_busy) return;
+            GameManager gm = GameManager.Instance;
+            bool inWorld = gm != null && (gm.State == GameState.Hub || gm.State == GameState.Run || gm.State == GameState.Paused);
+            if (Status != NetStatus.InRoom)
+            {
+                if (AutoSingle && inWorld && _runner == null) _ = StartSingle();
+                return;
+            }
+            // Runner tự tắt (mất mạng, bị đá khỏi phòng): về trạng thái chơi đơn.
+            if (_runner == null || !_runner.IsRunning)
+            {
+                bool wasShared = !string.IsNullOrEmpty(Code);
+                Cleanup();
+                SetStatus(wasShared ? NetStatus.Failed : NetStatus.Offline, wasShared ? "Mất kết nối với phòng co-op." : string.Empty);
+                if (wasShared) LastError = Message;
+                return;
+            }
+            // Về menu chính thì rời phòng.
+            if (gm != null && gm.State == GameState.MainMenu) { _ = Leave(); return; }
+            UpdateRoomState(gm);
+        }
+
+        /// <summary>Master: có ảnh chụp phòng khi đang ở hầm ngục, hủy khi rời hầm ngục.</summary>
+        private void UpdateRoomState(GameManager gm)
+        {
+            if (_roomStatePrefab == null || !IsMaster) return;
+            bool inDungeon = NetScene.Floor != null && (gm == null || gm.State == GameState.Run || gm.State == GameState.Paused);
+            NetRoomState current = NetRoomState.Current;
+            if (inDungeon && current == null)
+                _runner.Spawn(_roomStatePrefab, flags: NetworkSpawnFlags.SharedModeStateAuthMasterClient | NetworkSpawnFlags.DontDestroyOnLoad);
+            else if (!inDungeon && current != null && current.Object != null && current.Object.HasStateAuthority)
+                _runner.Despawn(current.Object);
+        }
+
+        // ---------- Tạo / vào / rời ----------
+
+        public Task<bool> CreateRoom() => Begin(GameMode.Shared, RoomCode.Generate(new System.Random()), create: true);
+
+        public Task<bool> JoinRoom(string code)
+        {
+            code = RoomCode.Normalize(code);
+            if (!RoomCode.IsValid(code)) { SetStatus(NetStatus.Failed, $"Mã phòng phải gồm {RoomCode.Length} ký tự (chữ và số)."); return Task.FromResult(false); }
+            return Begin(GameMode.Shared, code, create: false);
+        }
+
+        /// <summary>Chơi đơn qua cùng đường code (GameMode.Single, không cần mạng). Test PlayMode dùng để chạy sảnh không cần Photon Cloud.</summary>
+        public Task<bool> StartSingle() => Begin(GameMode.Single, "solo", create: true);
+
+        public async Task Leave()
+        {
+            if (_runner == null) { SetStatus(NetStatus.Offline, Message); return; }
+            _busy = true;
+            NetworkRunner r = _runner;
+            _runner = null;
+            try { await r.Shutdown(); }
+            catch (Exception e) { Debug.LogWarning("[NetSession] Shutdown: " + e.Message); }
+            bool wasShared = r.GameMode == GameMode.Shared;
+            Cleanup(r);
+            _busy = false;
+            SetStatus(NetStatus.Offline, wasShared ? "Đã rời phòng." : Message);
+        }
+
+        private async Task<bool> Begin(GameMode mode, string session, bool create)
+        {
+            if (_busy) return false;
+            if (_runner != null) await Leave();
+            _busy = true;
+            bool shared = mode == GameMode.Shared;
+            if (shared) SetStatus(NetStatus.Connecting, create ? "Đang tạo phòng..." : $"Đang vào phòng {session}...");
+
+            var go = new GameObject("NetworkRunner");
+            DontDestroyOnLoad(go);
+            _runner = go.AddComponent<NetworkRunner>();
+            _runner.ProvideInput = false; // nhân vật do chính máy chủ của nó điều khiển (owner), không gửi input lên mạng
+            INetworkSceneManager scenes = go.AddComponent<NetworkSceneManagerDefault>();
+
+            StartGameResult result;
+            try
+            {
+                result = await _runner.StartGame(new StartGameArgs
+                {
+                    GameMode = mode,
+                    SessionName = session,
+                    PlayerCount = MaxPlayers,
+                    SceneManager = scenes,
+                    EnableClientSessionCreation = create, // "Vào phòng" không được tự tạo phòng mới khi gõ sai mã
+                });
+            }
+            catch (Exception e)
+            {
+                result = null;
+                Debug.LogWarning("[NetSession] StartGame: " + e.Message);
+            }
+
+            if (result == null || !result.Ok || _runner == null || !_runner.IsRunning)
+            {
+                string why = result == null ? "lỗi không rõ" : Explain(result.ShutdownReason, result.ErrorMessage);
+                if (_runner != null) { try { await _runner.Shutdown(); } catch { /* đã tắt */ } }
+                Cleanup();
+                _busy = false;
+                if (shared)
+                {
+                    SetStatus(NetStatus.Failed, (create ? "Không tạo được phòng: " : "Không vào được phòng: ") + why);
+                    LastError = Message;
+                }
+                else
+                {
+                    AutoSingle = false; // không thử lại liên tục
+                    SetStatus(NetStatus.Offline, Message);
+                    Debug.LogWarning("[NetSession] Không chạy được GameMode.Single: " + why);
+                }
+                return false;
+            }
+
+            Code = mode == GameMode.Shared ? session : string.Empty;
+            if (_lobbyPlayerPrefab != null) _runner.Spawn(_lobbyPlayerPrefab, inputAuthority: _runner.LocalPlayer);
+            else Debug.LogWarning("[NetSession] Chưa gán prefab LobbyPlayer (chạy menu Mushroom Hollow/Network/Build T16).");
+            _busy = false;
+            if (shared) LastError = string.Empty;
+            SetStatus(NetStatus.InRoom, shared ? $"Đã vào phòng {session}." : Message);
+            return true;
+        }
+
+        private static string Explain(ShutdownReason reason, string error) => reason switch
+        {
+            ShutdownReason.GameNotFound => "không có phòng nào mang mã này.",
+            ShutdownReason.GameIsFull => $"phòng đã đủ {MaxPlayers} người.",
+            ShutdownReason.GameClosed => "phòng đã đóng.",
+            ShutdownReason.PhotonCloudTimeout or ShutdownReason.ConnectionTimeout => "hết thời gian kết nối (kiểm tra mạng).",
+            ShutdownReason.InvalidAuthentication or ShutdownReason.CustomAuthenticationFailed => "App ID Photon không hợp lệ.",
+            _ => string.IsNullOrEmpty(error) ? reason.ToString() : error,
+        };
+
+        private void Cleanup(NetworkRunner r = null)
+        {
+            r ??= _runner;
+            _runner = null;
+            Code = string.Empty;
+            if (r != null) Destroy(r.gameObject);
+        }
+
+        private void SetStatus(NetStatus status, string message)
+        {
+            Status = status;
+            Message = message ?? string.Empty;
+            Changed?.Invoke();
+        }
+
+        // ---------- Sảnh ----------
+
+        public LobbyPlayer Local
+        {
+            get
+            {
+                foreach (LobbyPlayer p in LobbyPlayer.All) if (p != null && p.IsLocal) return p;
+                return null;
+            }
+        }
+
+        public int ReadyCount(out int total)
+        {
+            int ready = 0;
+            total = 0;
+            foreach (LobbyPlayer p in LobbyPlayer.All)
+            {
+                if (p == null || p.Object == null) continue;
+                total++;
+                if (p.Ready) ready++;
+            }
+            return ready;
+        }
+
+        public bool AllReady => ReadyCount(out int total) == total && total > 0;
+
+        /// <summary>Bật/tắt Sẵn sàng của mình (phím R trong sảnh).</summary>
+        public void ToggleReady()
+        {
+            LobbyPlayer me = Local;
+            if (me != null) me.Ready = !me.Ready;
+        }
+
+        // ---------- IPartySession (cổng hầm ngục) ----------
+
+        public bool InParty => IsShared;
+
+        public bool CanEnter => IsShared && IsMaster && AllReady;
+
+        public string GatePrompt
+        {
+            get
+            {
+                int ready = ReadyCount(out int total);
+                if (!IsMaster) return $"Chờ chủ phòng mở cổng · sẵn sàng {ready}/{total}";
+                return AllReady ? "Bấm E: dẫn cả nhóm xuống hầm ngục" : $"Chờ mọi người sẵn sàng ({ready}/{total}) · R: sẵn sàng";
+            }
+        }
+
+        public void RequestEnter()
+        {
+            LobbyPlayer me = Local;
+            if (!CanEnter || me == null) return;
+            int seed = new System.Random().Next(1, int.MaxValue);
+            me.RPC_StartRun(seed);
+        }
+
+        /// <summary>Nhận lệnh vào hầm ngục của chủ phòng (mọi máy). T16: mỗi máy chạy run với cùng seed; đồng bộ nhân vật/quái ở T17.</summary>
+        internal void OnRunStarted(int seed)
+        {
+            LobbyPlayer me = Local;
+            if (me != null) me.Ready = false;
+            LastRunSeed = seed;
+            GameManager gm = GameManager.Instance;
+            bool inHub = gm == null || gm.State == GameState.Hub;
+            Debug.Log($"[NetSession] Chủ phòng mở cổng · run seed {seed}{(inHub ? string.Empty : $" (bỏ qua: đang ở {gm.State})")}");
+            if (!inHub) return;
+            RunLaunch.PendingSeed = seed;
+            DungeonGate.EnterDungeon();
+        }
+
+        /// <summary>Seed của lần vào hầm ngục gần nhất (test kiểm tra mọi máy nhận cùng seed).</summary>
+        public int LastRunSeed { get; private set; }
+    }
+}

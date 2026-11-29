@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_WolfFang
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.wolf_fang
+  _nameKey: item.wolf_fang
+  _displayName: "Nanh S\xF3i R\u1EEBng"
+  _description: "+15% s\xE1t th\u01B0\u01A1ng ch\xED m\u1EA1ng."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458010
+  _unlockedByDefault: 0
+  _unlockCost: 50
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458010
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 13
+        Amount: 0.15
+        PerExtraStack: 0.15

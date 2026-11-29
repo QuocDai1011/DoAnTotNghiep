@@ -65,7 +65,7 @@ namespace MushroomHollow.Gameplay.Interaction
             ItemDefinition Pick(ItemRarity rarity)
             {
                 var c = new List<ItemDefinition>();
-                if (db != null) foreach (ItemDefinition it in db.Items) if (it.Rarity == rarity && !taken.Contains(it) && it.MaxStacks > 1) c.Add(it);
+                if (db != null) foreach (ItemDefinition it in Meta.MetaProgress.AvailableItems(db.Items)) if (it.Rarity == rarity && !taken.Contains(it) && it.MaxStacks > 1) c.Add(it);
                 if (c.Count == 0) return null;
                 ItemDefinition p = _rng.Pick(c);
                 taken.Add(p);
@@ -130,6 +130,7 @@ namespace MushroomHollow.Gameplay.Interaction
                     if (!player.TryGetComponent(out Health h)) return false;
                     wallet.TrySpend(s.Price);
                     h.Heal(Mathf.Max(1, Mathf.RoundToInt(h.Max * _potionHealPercent)));
+                    EventBus.Publish(new Player.PotionUsed(h));
                     break;
                 case SlotKind.Item:
                     if (s.Item == null || !player.TryGetComponent(out Inventory inv) || !inv.CanAdd(s.Item)) return false;

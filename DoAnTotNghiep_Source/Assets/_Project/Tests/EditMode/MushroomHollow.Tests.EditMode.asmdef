@@ -5,6 +5,7 @@
         "MushroomHollow.Data",
         "MushroomHollow.Core",
         "MushroomHollow.Gameplay",
+        "MushroomHollow.Network",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
@@ -15,7 +16,8 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

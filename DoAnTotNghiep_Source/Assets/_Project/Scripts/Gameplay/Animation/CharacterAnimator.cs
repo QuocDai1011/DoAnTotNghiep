@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace MushroomHollow.Gameplay.Animation
 {
+    /// <summary>Loại "cue" hoạt ảnh gửi qua mạng để bản sao nhân vật ở máy khác diễn lại (co-op T17).</summary>
+    public enum AnimCueKind : byte { None = 0, Swing = 1, Dash = 2, Action = 3, BlockOn = 4, BlockOff = 5, Locomotion = 6 }
+
     /// <summary>
     /// Cầu nối gameplay → Animator (tầng Trình bày). Logic chiến đấu KHÔNG phụ thuộc animation:
     /// thời điểm gây sát thương do <see cref="SwordCombo"/> quyết định, animation chỉ được kéo giãn
@@ -52,6 +55,25 @@ namespace MushroomHollow.Gameplay.Animation
         private bool _blocking;
 
         public Animator Animator => _animator;
+
+        /// <summary>Có hoạt ảnh hành động mới (nhát đánh, lướt, kỹ năng, khiên): mạng gửi đi (kind, tham số, thời lượng).</summary>
+        public event System.Action<AnimCueKind, int, float> Cue;
+
+        /// <summary>Diễn lại cue nhận từ mạng (bản sao nhân vật không có PlayerController / SwordCombo).</summary>
+        public void ApplyCue(AnimCueKind kind, int arg, float duration)
+        {
+            switch (kind)
+            {
+                case AnimCueKind.Swing: OnSwingStarted(arg, duration); break;
+                case AnimCueKind.Dash: OnDashStarted(); break;
+                case AnimCueKind.Action:
+                    if (arg >= 0 && arg < ActionStates.Length) PlayAction(ActionStates[arg].state, duration, ActionStates[arg].hold);
+                    break;
+                case AnimCueKind.BlockOn: SetBlocking(true); break;
+                case AnimCueKind.BlockOff: SetBlocking(false); break;
+                case AnimCueKind.Locomotion: ReturnToLocomotion(); break;
+            }
+        }
 
         /// <summary>
         /// State hành động của kỹ năng → clip KayKit (CharacterAnimatorBuilder dùng chung bảng này để tạo state).
@@ -106,6 +128,7 @@ namespace MushroomHollow.Gameplay.Animation
                 if (a.state == state && _clipLengths.TryGetValue(a.clip, out float len)) { speed = len / Mathf.Max(0.05f, duration); break; }
             _animator.SetFloat(ActionSpeedId, Mathf.Clamp(speed, 0.2f, 4f));
             _animator.CrossFadeInFixedTime(hash, 0.05f, 0, 0f);
+            if (Cue != null) for (int i = 0; i < ActionStates.Length; i++) if (ActionStates[i].state == state) { Cue(AnimCueKind.Action, i, duration); break; }
         }
 
         /// <summary>Giơ / hạ khiên.</summary>
@@ -113,6 +136,7 @@ namespace MushroomHollow.Gameplay.Animation
         {
             if (_animator == null || _blocking == on) { _blocking = on; return; }
             _blocking = on;
+            Cue?.Invoke(on ? AnimCueKind.BlockOn : AnimCueKind.BlockOff, 0, 0f);
             if (on) { _animator.SetFloat(ActionSpeedId, 1f); _animator.CrossFadeInFixedTime(Animator.StringToHash("Block"), 0.06f); }
             else ReturnToLocomotion();
         }
@@ -121,6 +145,7 @@ namespace MushroomHollow.Gameplay.Animation
         {
             if (_animator == null || (_health != null && _health.IsDead)) return;
             _animator.CrossFadeInFixedTime(LocomotionState, _crossFade);
+            Cue?.Invoke(AnimCueKind.Locomotion, 0, 0f);
         }
 
         private void OnEnable()
@@ -165,6 +190,7 @@ namespace MushroomHollow.Gameplay.Animation
             float clipLength = step < _attackClips.Length && _clipLengths.TryGetValue(_attackClips[step], out float len) ? len : duration;
             _animator.SetFloat(AttackSpeedId, clipLength / Mathf.Max(0.05f, duration));
             _animator.CrossFadeInFixedTime(AttackStates[step], 0.04f, 0, 0f);
+            Cue?.Invoke(AnimCueKind.Swing, step, duration);
         }
 
         private void OnAttackCancelled()
@@ -179,6 +205,7 @@ namespace MushroomHollow.Gameplay.Animation
             if (_animator == null) return;
             _animator.SetFloat(ActionSpeedId, _dashPlaybackSpeed);
             _animator.CrossFadeInFixedTime(DashState, 0.03f, 0, 0f);
+            Cue?.Invoke(AnimCueKind.Dash, 0, 0f);
         }
 
         private void OnDamaged(Health health, in DamageInfo info, in DamageResult result)

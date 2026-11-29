@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_SporeCrown
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.spore_crown
+  _nameKey: item.spore_crown
+  _displayName: "V\u01B0\u01A1ng Mi\u1EC7n B\xE0o T\u1EED"
+  _description: "+25% m\u1ECDi s\xE1t th\u01B0\u01A1ng; h\u1ED3i 3 m\xE1u m\u1ED7i
+    l\u1EA7n h\u1EA1 qu\xE1i."
+  _rarity: 2
+  _icon: {fileID: 0}
+  _maxStacks: 1
+  _effects:
+  - rid: 6561942135781458030
+  - rid: 6561942135781458031
+  _unlockedByDefault: 0
+  _unlockCost: 150
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458030
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 3
+        Amount: 0.25
+        PerExtraStack: 0
+    - rid: 6561942135781458031
+      type: {class: OnKillHealEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Heal: 3
+        PerExtraStack: 0

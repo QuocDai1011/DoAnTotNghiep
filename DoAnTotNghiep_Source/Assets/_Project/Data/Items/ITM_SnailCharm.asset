@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_SnailCharm
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.snail_charm
+  _nameKey: item.snail_charm
+  _displayName: "B\xF9a V\u1ECF \u1ED0c"
+  _description: "D\u01B0\u1EDBi 40% m\xE1u: gi\u1EA3m 15% s\xE1t th\u01B0\u01A1ng
+    nh\u1EADn v\xE0o (+5% m\u1ED7i l\u1EA7n nh\u1EB7t th\xEAm, t\u1ED1i \u0111a 50%)."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458021
+  _unlockedByDefault: 0
+  _unlockCost: 60
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458021
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 19
+        Amount: 0.15
+        PerExtraStack: 0.05

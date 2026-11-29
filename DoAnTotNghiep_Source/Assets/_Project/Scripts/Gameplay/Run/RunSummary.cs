@@ -24,6 +24,10 @@ namespace MushroomHollow.Gameplay.Run
         public int SporesEarned;
         /// <summary>Bào Tử mang về: 100% khi thắng, 60% khi gục ngã (GDD mục 3).</summary>
         public int SporesKept;
+        /// <summary>Bào Tử thực cộng vào kho (đã nhân Phúc Lành Của Rêu, T14).</summary>
+        public int SporesBanked;
+        /// <summary>Tổng Bào Tử trong kho sau run.</summary>
+        public int SporesTotal;
         public int Items;
         public int Boons;
         public string CauseOfDeath;

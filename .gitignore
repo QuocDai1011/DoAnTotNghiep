@@ -57,3 +57,7 @@ docs/local/
 .DS_Store
 Thumbs.db
 desktop.ini
+# Photon App Settings chứa App ID: tạo lại từ docs/local/photon.txt bằng menu
+# "Mushroom Hollow/Network/Apply Photon App ID" (tự chạy trước khi build).
+DoAnTotNghiep_Source/Assets/Photon/Fusion/Resources/PhotonAppSettings.asset
+DoAnTotNghiep_Source/Assets/Photon/Fusion/Resources/PhotonAppSettings.asset.meta

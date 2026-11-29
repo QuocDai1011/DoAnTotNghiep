@@ -408,6 +408,7 @@ MonoBehaviour:
   _floorConfigs:
   - {fileID: 11400000, guid: ddcd6a6a93ea3524db22604c85aedd22, type: 2}
   - {fileID: 11400000, guid: bf3b784d8935231429946b93d5c6347c, type: 2}
+  - {fileID: 11400000, guid: f0f60bf1f25defb4ba6f2ae3da7e92af, type: 2}
   _runSeed: 0
   _startFloor: 1
   _roomManager: {fileID: 268348119}
@@ -418,7 +419,7 @@ MonoBehaviour:
   _corridorWidth: 3
   _wallHeight: 2.2
   _debugOverlay: 1
-  _finalFloor: 2
+  _finalFloor: 3
 --- !u!114 &268348119
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -63,8 +63,10 @@ namespace MushroomHollow.Gameplay.Rewards
             Vector3 pos = e.Target.transform.position;
             Vector2Int range = brain.Definition.GoldDrop;
             int coins = CombatRandom.Rng.Range(range.x, range.y + 1);
+            if (e.Target.TryGetComponent(out EliteModifier _)) coins = coins * 3 + 3; // tinh anh rơi nhiều Hạt Vàng hơn
             for (int i = 0; i < coins; i++) Drop(_goldPrefab, pos, 1);
-            if (_healthPrefab != null && CombatRandom.Rng.Chance(_healthDropChance)) Drop(_healthPrefab, pos, 1);
+            float healthChance = _healthDropChance + PlayerBonus(Stats.StatType.HealthDropBonus); // Cỏ Bốn Lá
+            if (_healthPrefab != null && CombatRandom.Rng.Chance(healthChance)) Drop(_healthPrefab, pos, 1);
         }
 
         private void Drop(Pickup prefab, Vector3 at, int value)
@@ -112,11 +114,11 @@ namespace MushroomHollow.Gameplay.Rewards
         /// <summary>Sinh quả cầu thưởng cho người chơi đầu tiên (co-op T18: mỗi người một bảng riêng).</summary>
         public RewardOrb SpawnOrb(Vector3 position, int seed, bool allowBoon, ItemRarity minRarity)
         {
-            if (_orbPrefab == null || CombatRegistry.Players.Count == 0) return null;
+            if (_orbPrefab == null || CombatRegistry.LocalPlayer == null) return null;
             GameDatabase db = GameDatabase.Instance;
             if (db == null) { Debug.LogError("[RewardDirector] Thiếu Resources/GameDatabase."); return null; }
 
-            Health player = CombatRegistry.Players[0];
+            Health player = CombatRegistry.LocalPlayer;
             var inventory = player.GetComponent<Inventory>();
             var boons = player.GetComponent<BoonCollection>();
             ClassDefinition cls = player.TryGetComponent(out PlayerClass pc) ? pc.Current : null;
@@ -126,12 +128,19 @@ namespace MushroomHollow.Gameplay.Rewards
             RewardKind kind = RewardRoller.RollKind(rng, boonsAvailable);
             List<RewardOffer> offers = kind == RewardKind.Boon
                 ? RewardRoller.RollBoons(rng, db.Boons, cls, boons.LevelOf)
-                : RewardRoller.RollItems(rng, db.Items, it => inventory != null ? inventory.StacksOf(it) : 0, minRarity);
+                : RewardRoller.RollItems(rng, Meta.MetaProgress.AvailableItems(db.Items), it => inventory != null ? inventory.StacksOf(it) : 0, minRarity);
             if (offers.Count == 0) return null;
 
             RewardOrb orb = PoolService.Spawn(_orbPrefab, position, Quaternion.identity);
             orb.Setup(kind, offers);
             return orb;
+        }
+
+        private static float PlayerBonus(Stats.StatType type)
+        {
+            Health local = CombatRegistry.LocalPlayer;
+            if (local == null) return 0f;
+            return local.TryGetComponent(out Stats.PlayerStats ps) ? ps.Sheet.Bonus(type) : 0f;
         }
     }
 }

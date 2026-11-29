@@ -61,7 +61,16 @@ namespace MushroomHollow.Gameplay.Enemies
         /// <summary>Chiều đi vòng (+1/-1), cố định theo instance để các quái tản ra hai phía.</summary>
         public int OrbitSign { get; private set; } = 1;
         public bool FaceTarget { get; set; }
+        /// <summary>Hệ số tốc chạy / tốc đánh (tinh anh Nhanh Nhẹn ×1,4). Đặt lại 1 khi trả về pool.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+        public float AttackSpeedMultiplier { get; set; } = 1f;
         public bool FaceTargetWhileMoving { get; set; }
+
+        /// <summary>
+        /// Co-op (T17): quái ở máy không phải Master là "con rối" – không chạy AI, NavMeshAgent tắt, vị trí/máu/đòn đánh
+        /// do ảnh chụp phòng của Master điều khiển. Đòn đánh vẫn chạy để hiện báo trước, nhưng NetGate chặn sát thương.
+        /// </summary>
+        public bool IsPuppet { get; private set; }
 
         public Health Target => Perception != null ? Perception.Target : null;
         public string StateName => _fsm?.Current is EnemyState s ? s.Name : "-";
@@ -196,6 +205,7 @@ namespace MushroomHollow.Gameplay.Enemies
                 if (now >= _despawnAt) { _despawnAt = -1f; PoolService.Release(gameObject); }
                 return;
             }
+            if (IsPuppet) return;
             if (now >= _nextThink) Think();
             UpdateFacing(Time.deltaTime);
         }
@@ -227,7 +237,7 @@ namespace MushroomHollow.Gameplay.Enemies
         {
             if (!_agent.isOnNavMesh) return;
             _agent.isStopped = false;
-            _agent.speed = _definition.MoveSpeed * speedFactor * (Status != null ? Status.SpeedMultiplier : 1f);
+            _agent.speed = _definition.MoveSpeed * speedFactor * SpeedMultiplier * (Status != null ? Status.SpeedMultiplier : 1f);
             _agent.stoppingDistance = stoppingDistance;
             _agent.SetDestination(destination);
         }
@@ -266,7 +276,48 @@ namespace MushroomHollow.Gameplay.Enemies
                 Perception.ReportDamage(attacker, result.Amount, Health.Max);
         }
 
-        private void OnDied(Health _) => Think(); // vào trạng thái Chết ngay trong khung hình bị hạ
+        private void OnDied(Health _)
+        {
+            if (IsPuppet) { OnEnterDead(); return; } // con rối: Master đã quyết định chết, chỉ diễn hoạt cảnh
+            Think(); // vào trạng thái Chết ngay trong khung hình bị hạ
+        }
+
+        // ---------- Co-op: con rối ----------
+
+        /// <summary>Bật/tắt chế độ con rối. Tắt (Master mới tiếp quản) thì AI chạy tiếp từ vị trí hiện tại.</summary>
+        public void SetPuppet(bool on)
+        {
+            if (IsPuppet == on) return;
+            IsPuppet = on;
+            if (on)
+            {
+                if (Attack != null) Attack.Cancel();
+                AttackTokens.ReleaseAll(this);
+                FaceTarget = FaceTargetWhileMoving = false;
+                if (_agent.enabled) _agent.enabled = false;
+                return;
+            }
+            if (Health.IsDead) return;
+            if (!_agent.enabled) _agent.enabled = true;
+            if (_agent.isOnNavMesh) _agent.Warp(transform.position);
+            _spawnEndTime = Time.time;
+            _lastThink = Time.time;
+            _nextThink = Time.time;
+            _fsm.ForceState(_states.Spawn); // hết thời gian xuất hiện ngay → lượt nghĩ sau chọn trạng thái phù hợp
+        }
+
+        /// <summary>Con rối diễn đòn đánh Master vừa ra (báo trước, hoạt ảnh); sát thương bị NetGate chặn.</summary>
+        public void PuppetAttack(Health target)
+        {
+            if (!IsPuppet || Attack == null || Health.IsDead) return;
+            Attack.Cancel();
+            Attack.Begin(this, target);
+        }
+
+        public void PuppetStunned(bool stunned)
+        {
+            if (Visual != null) Visual.SetStunned(stunned);
+        }
 
         private void OnStateChanged(IState from, IState to)
         {
@@ -295,6 +346,7 @@ namespace MushroomHollow.Gameplay.Enemies
 
         void IPoolable.OnDespawned()
         {
+            IsPuppet = false;
             if (Attack != null) Attack.Cancel();
             AttackTokens.ReleaseAll(this);
             Group = null;

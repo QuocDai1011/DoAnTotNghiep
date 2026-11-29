@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_StickySap
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.sticky_sap
+  _nameKey: item.sticky_sap
+  _displayName: "Nh\u1EF1a C\xE2y D\xEDnh"
+  _description: "\u0110\xE1nh tr\xFAng c\xF3 10% c\u01A1 h\u1ED9i l\xE0m ch\u1EADm
+    30% trong 1,5 s (+5% m\u1ED7i l\u1EA7n nh\u1EB7t th\xEAm)."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458016
+  _unlockedByDefault: 0
+  _unlockCost: 60
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458016
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 16
+        Amount: 0.1
+        PerExtraStack: 0.05

@@ -37,6 +37,7 @@ namespace MushroomHollow.Gameplay.Enemies
         private void OnDied(Health _)
         {
             if (_childPrefab == null) return;
+            if (!NetGate.IsAuthority) return; // co-op: slime con do Master sinh, ảnh chụp phòng gửi về
             Vector3 origin = transform.position;
             Vector3 side = transform.right;
             for (int i = 0; i < _count; i++)

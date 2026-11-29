@@ -135,7 +135,7 @@ namespace MushroomHollow.Gameplay.Enemies
         {
             Brain.Stop();
             Brain.FaceTarget = true;
-            EndTime = Time.time + Brain.Definition.AttackCooldown;
+            EndTime = Time.time + Brain.Definition.AttackCooldown / Mathf.Max(0.1f, Brain.AttackSpeedMultiplier);
         }
 
         public override void Exit() => Brain.FaceTarget = false;

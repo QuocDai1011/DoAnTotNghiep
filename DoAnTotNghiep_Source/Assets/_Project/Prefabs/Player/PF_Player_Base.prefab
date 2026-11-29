@@ -387,6 +387,8 @@ GameObject:
   - component: {fileID: 306948790655878406}
   - component: {fileID: 8919700163084943627}
   - component: {fileID: 4322510966245849374}
+  - component: {fileID: 7161062694298885979}
+  - component: {fileID: 5383614979267508640}
   m_Layer: 6
   m_Name: PF_Player_Base
   m_TagString: Player
@@ -880,6 +882,32 @@ MonoBehaviour:
   _reviveFraction: 0.5
   _reviveInvulnerable: 2
   _lightning: {fileID: 3550547454111275535}
+--- !u!114 &7161062694298885979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5508522709379809441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d755ded268fc92447b8a39f91827bd47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Meta.MetaPlayerBonuses
+--- !u!114 &5383614979267508640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5508522709379809441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507b4d486b9b01c47ab1b3fe7309daa2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Player.PotionPouch
+  _threshold: 0.3
+  _healPercent: 0.4
 --- !u!1 &6379540964588143818
 GameObject:
   m_ObjectHideFlags: 0

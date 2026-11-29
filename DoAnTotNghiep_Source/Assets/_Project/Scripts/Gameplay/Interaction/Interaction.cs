@@ -53,7 +53,7 @@ namespace MushroomHollow.Gameplay.Interaction
             for (int i = 0; i < players.Count; i++)
             {
                 Health p = players[i];
-                if (p == null || p.IsDead || !InRange(p.transform.position)) continue;
+                if (p == null || p.IsProxy || p.IsDead || !InRange(p.transform.position)) continue;
                 InteractPrompt.Request(Prompt);
                 if (!_controllers.TryGetValue(p, out PlayerController pc)) _controllers[p] = pc = p.GetComponent<PlayerController>();
                 if (pc != null && pc.CurrentInput.IsPressed(PlayerButtons.Interact)) { OnInteract(p.gameObject); return; }

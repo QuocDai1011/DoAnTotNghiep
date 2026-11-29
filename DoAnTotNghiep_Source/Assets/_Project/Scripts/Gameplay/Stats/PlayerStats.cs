@@ -19,6 +19,7 @@ namespace MushroomHollow.Gameplay.Stats
         private CombatStats _combat;
         private AbilityRunner _runner;
         private RootedBodyPassive _rooted;
+        private PlayerEnergy _energy;
 
         public StatSheet Sheet { get; } = new();
 
@@ -33,7 +34,9 @@ namespace MushroomHollow.Gameplay.Stats
             _combat = GetComponent<CombatStats>();
             _runner = GetComponent<AbilityRunner>();
             _rooted = GetComponent<RootedBodyPassive>();
+            _energy = GetComponent<PlayerEnergy>();
             Sheet.BaseMaxHealth = _health.Max;
+            Sheet.BaseCritMultiplier = _combat != null ? _combat.CritMultiplier : 1.5f;
             Sheet.BaseArmor = _health.Armor;
             Sheet.BaseMoveSpeed = _controller.MoveSpeed;
             Sheet.BaseCritChance = _combat != null ? _combat.CritChance : 0.05f;
@@ -64,10 +67,12 @@ namespace MushroomHollow.Gameplay.Stats
             if (_combat != null)
             {
                 _combat.CritChance = Sheet.CritChance;
+                _combat.CritMultiplier = Sheet.CritMultiplier;
                 _combat.DamageBonus = Sheet.Bonus(StatType.DamagePercent);
                 _combat.PrimaryDamageBonus = Sheet.Bonus(StatType.PrimaryDamagePercent);
             }
             if (_runner != null) _runner.CooldownMultiplier = Sheet.CooldownMultiplier;
+            if (_energy != null) _energy.GainMultiplier = Sheet.EnergyGainMultiplier;
             Recomputed?.Invoke(this);
         }
     }

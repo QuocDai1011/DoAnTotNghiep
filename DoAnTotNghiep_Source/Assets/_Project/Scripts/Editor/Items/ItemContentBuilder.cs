@@ -101,7 +101,78 @@ namespace MushroomHollow.Editor.Items
                 Item("ITM_HaloRing", "item.halo_ring", "Nhẫn Hào Quang", "Giảm 30% hồi chiêu mọi kỹ năng.", ItemRarity.Legendary, 1,
                     Stat(StatType.CooldownReduction, 0.30f, 0f)),
             };
+            foreach (ItemDefinition it in list) SetUnlock(it, true, 0); // 12 vật phẩm gốc có sẵn trong "kho" (GDD mục 7)
+
+            // ---------- T15: 18 vật phẩm mới, phải mở khóa ở Cô Bán Thuốc (GDD: 18 lần mở, 50–150 Bào Tử) ----------
+            var locked = new (ItemDefinition item, int cost)[]
+            {
+                (Item("ITM_WolfFang", "item.wolf_fang", "Nanh Sói Rừng", "+15% sát thương chí mạng.", ItemRarity.Common, 99,
+                    Stat(StatType.CritDamage, 0.15f)), 50),
+                (Item("ITM_SeedShell", "item.seed_shell", "Lá Chắn Vỏ Hạt", "+4% giáp.", ItemRarity.Common, 99,
+                    Stat(StatType.ArmorFlat, 0.04f)), 50),
+                (Item("ITM_PowerSpore", "item.power_spore", "Bột Nấm Tăng Lực", "+6% mọi sát thương.", ItemRarity.Common, 99,
+                    Stat(StatType.DamagePercent, 0.06f)), 60),
+                (Item("ITM_SandTimer", "item.sand_timer", "Đồng Hồ Cát Nhỏ", "Giảm 8% hồi chiêu kỹ năng.", ItemRarity.Common, 99,
+                    Stat(StatType.CooldownReduction, 0.08f)), 60),
+                (Item("ITM_LeechRoot", "item.leech_root", "Rễ Hút Sinh Lực", "Hồi máu bằng 3% sát thương gây ra (+2% mỗi lần nhặt thêm).", ItemRarity.Common, 99,
+                    Stat(StatType.LifeSteal, 0.03f, 0.02f)), 70),
+                (Item("ITM_CoinCap", "item.coin_cap", "Túi Nấm Vàng", "Hạ quái được thêm 1 Hạt Vàng.", ItemRarity.Common, 99,
+                    Stat(StatType.GoldOnKill, 1f)), 50),
+                (Item("ITM_StickySap", "item.sticky_sap", "Nhựa Cây Dính", "Đánh trúng có 10% cơ hội làm chậm 30% trong 1,5 s (+5% mỗi lần nhặt thêm).", ItemRarity.Common, 99,
+                    Stat(StatType.SlowOnHitChance, 0.10f, 0.05f)), 60),
+                (Item("ITM_DewBell", "item.dew_bell", "Chuông Gió Sương", "Vào phòng chiến đấu nhận khiên chặn 15 sát thương (+10 mỗi lần nhặt thêm).", ItemRarity.Common, 99,
+                    Stat(StatType.RoomShield, 15f, 10f)), 70),
+                (Item("ITM_EnergySeed", "item.energy_seed", "Hạt Năng Lượng", "+15% năng lượng nhận được (Nộ, Tập Trung, Mana).", ItemRarity.Common, 99,
+                    Stat(StatType.EnergyGainPercent, 0.15f, 0.10f)), 60),
+                (Item("ITM_HunterLens", "item.hunter_lens", "Kính Thợ Săn", "+3% tỉ lệ chí mạng và +10% sát thương chí mạng.", ItemRarity.Common, 99,
+                    Stat(StatType.CritChance, 0.03f), Stat(StatType.CritDamage, 0.10f)), 70),
+                (Item("ITM_SnailCharm", "item.snail_charm", "Bùa Vỏ Ốc", "Dưới 40% máu: giảm 15% sát thương nhận vào (+5% mỗi lần nhặt thêm, tối đa 50%).", ItemRarity.Common, 99,
+                    Stat(StatType.LowHealthReduction, 0.15f, 0.05f)), 60),
+                (Item("ITM_Clover", "item.clover", "Cỏ Bốn Lá", "+5% cơ hội quái rơi quả máu nhỏ.", ItemRarity.Common, 99,
+                    Stat(StatType.HealthDropBonus, 0.05f)), 50),
+                (Item("ITM_FireflyHoney", "item.firefly_honey", "Mật Ong Đom Đóm", "3 s không trúng đòn: hồi 1% máu tối đa mỗi giây (+0,5% mỗi lần nhặt thêm).", ItemRarity.Common, 99,
+                    Stat(StatType.Regen, 0.01f, 0.005f)), 80),
+                (Item("ITM_BoomCap", "item.boom_cap", "Nấm Nổ Bom", "Quái bị hạ có 20% cơ hội phát nổ, gây 20 sát thương quanh 2,5 m (+10% mỗi lần nhặt thêm).", ItemRarity.Rare, 99,
+                    Stat(StatType.ExplodeOnKillChance, 0.20f, 0.10f)), 100),
+                (Item("ITM_StormTail", "item.storm_tail", "Lông Đuôi Sét", "Lướt né phóng sét vào 3 quái gần nhất, 15 sát thương (+10 mỗi lần nhặt thêm).", ItemRarity.Rare, 99,
+                    Stat(StatType.DashLightning, 15f, 10f)), 110),
+                (Item("ITM_RoseRing", "item.rose_ring", "Vòng Gai Hồng", "+5% tỉ lệ chí mạng và +20% sát thương chí mạng.", ItemRarity.Rare, 99,
+                    Stat(StatType.CritChance, 0.05f), Stat(StatType.CritDamage, 0.20f)), 110),
+                (Item("ITM_OakHeart", "item.oak_heart", "Tim Gỗ Sồi", "+30 máu tối đa và +5% giáp.", ItemRarity.Rare, 99,
+                    Stat(StatType.MaxHealthFlat, 30f), Stat(StatType.ArmorFlat, 0.05f)), 120),
+                (Item("ITM_SporeCrown", "item.spore_crown", "Vương Miện Bào Tử", "+25% mọi sát thương; hồi 3 máu mỗi lần hạ quái.", ItemRarity.Legendary, 1,
+                    Stat(StatType.DamagePercent, 0.25f, 0f), new OnKillHealEffect { Heal = 3f, PerExtraStack = 0f }), 150),
+            };
+            foreach (var (item, cost) in locked)
+            {
+                SetUnlock(item, false, cost);
+                list.Add(item);
+            }
             return list.ToArray();
+        }
+
+        private static void SetUnlock(ItemDefinition item, bool unlockedByDefault, int cost)
+        {
+            var so = new SerializedObject(item);
+            so.FindProperty("_unlockedByDefault").boolValue = unlockedByDefault;
+            so.FindProperty("_unlockCost").intValue = cost;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(item);
+        }
+
+        /// <summary>T15: dựng lại riêng 30 vật phẩm + danh mục GameDatabase (không đụng phước lành, prefab, scene).</summary>
+        public static string RebuildItemsOnly()
+        {
+            ItemDefinition[] items = BuildItems();
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DbPath);
+            var so = new SerializedObject(db);
+            SerializedProperty p = so.FindProperty("_items");
+            p.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(db);
+            AssetDatabase.SaveAssets();
+            return $"{items.Length} vật phẩm ({items.Count(i => i.UnlockedByDefault)} có sẵn, {items.Count(i => !i.UnlockedByDefault)} phải mở khóa)";
         }
 
         private static StatModifierEffect Stat(StatType t, float amount, float? perExtra = null) =>

@@ -9,7 +9,10 @@
         "MushroomHollow.UI",
         "Unity.AI.Navigation",
         "Unity.AI.Navigation.Editor",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Fusion.Unity",
+        "Fusion.Unity.Editor",
+        "Photon.Realtime"
     ],
     "includePlatforms": [
         "Editor"

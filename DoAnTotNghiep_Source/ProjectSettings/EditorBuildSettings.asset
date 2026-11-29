@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/Boot.unity
-    guid: 385a7fe41baf7f041beac09ba82aa590
-  - enabled: 1
     path: Assets/_Project/Scenes/MainMenu.unity
     guid: 529d40cfc5e486348b5efdc66aed6590
   - enabled: 1
@@ -17,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Dungeon.unity
     guid: c98f8742aa50886439f30162284ff169
+  - enabled: 1
+    path: Assets/_Project/Scenes/Boot.unity
+    guid: 385a7fe41baf7f041beac09ba82aa590
   - enabled: 1
     path: Assets/_Project/Scenes/Sandbox_Combat.unity
     guid: a158d6740e320084397c95b3bedbccc1
@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Sandbox_Boss_Spider.unity
     guid: 48637a52b2e4b8340af2bfd5e22415df
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sandbox_Boss_Heart.unity
+    guid: c3813b0910aeae14082b68b7af1dd0dd
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

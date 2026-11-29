@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_StormTail
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.storm_tail
+  _nameKey: item.storm_tail
+  _displayName: "L\xF4ng \u0110u\xF4i S\xE9t"
+  _description: "L\u01B0\u1EDBt n\xE9 ph\xF3ng s\xE9t v\xE0o 3 qu\xE1i g\u1EA7n nh\u1EA5t,
+    15 s\xE1t th\u01B0\u01A1ng (+10 m\u1ED7i l\u1EA7n nh\u1EB7t th\xEAm)."
+  _rarity: 1
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458025
+  _unlockedByDefault: 0
+  _unlockCost: 110
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458025
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 23
+        Amount: 15
+        PerExtraStack: 10

@@ -71,6 +71,25 @@ namespace MushroomHollow.Gameplay.Enemies
         private readonly List<Transform> _pointBuffer = new();
         private SeededRandom _rng;
         private int _waveIndex = -1;
+        private bool _eliteEveryWave;
+        private int _eliteWave = -1;
+        private SeededRandom _eliteRng;
+        private readonly List<EnemyBrain> _spawnedThisWave = new();
+
+        /// <summary>Số tinh anh đã xuất hiện trong phòng (test, thống kê).</summary>
+        public int ElitesSpawned { get; private set; }
+
+        /// <summary>
+        /// Quái tinh anh (T15): phòng Tinh anh – mỗi đợt 1 con; phòng thường từ Tầng 2 – 10% số phòng có 1 con ở đợt <paramref name="singleWave"/>.
+        /// Con nào thành tinh anh và thuộc tính nào chọn theo seed của phòng.
+        /// </summary>
+        public void ConfigureElites(bool everyWave, int singleWave, int seed)
+        {
+            _eliteEveryWave = everyWave;
+            _eliteWave = singleWave;
+            _eliteRng = new SeededRandom(seed);
+            ElitesSpawned = 0;
+        }
         private float _nextWaveAt = -1f;
 
         public RoomCombatState State { get; private set; }
@@ -81,6 +100,14 @@ namespace MushroomHollow.Gameplay.Enemies
 
         public event Action<int> WaveStarted;
         public event Action Cleared;
+        /// <summary>Có quái mới thuộc phòng (đợt mới, slime con...). Co-op: Master gán ô trong ảnh chụp phòng.</summary>
+        public event Action<WaveSpawner, EnemyBrain> EnemyRegistered;
+
+        /// <summary>
+        /// Co-op (T17): ở máy không phải Master, phòng không tự bắt đầu / sinh quái / kết thúc – làm theo
+        /// <see cref="PuppetSync"/> do ảnh chụp phòng gọi; quái là con rối do mạng sinh ra.
+        /// </summary>
+        public bool IsPuppet { get; set; }
 
         private void Awake()
         {
@@ -125,6 +152,12 @@ namespace MushroomHollow.Gameplay.Enemies
                     Add(perWave, e.Enemy.Prefab, e.Count);
                     if (e.Enemy.Prefab.TryGetComponent(out SlimeSplit split) && split.ChildPrefab != null)
                         Add(perWave, split.ChildPrefab.gameObject, e.Count * split.Count);
+                    if (e.Enemy.Prefab.TryGetComponent(out MotherMoldBrood brood) && brood.ChildPrefab != null)
+                    {
+                        Add(perWave, brood.ChildPrefab.gameObject, e.Count * brood.MaxAlive); // Mẹ Đẻ Mốc
+                        if (brood.ChildPrefab.TryGetComponent(out SlimeSplit childSplit) && childSplit.ChildPrefab != null)
+                            Add(perWave, childSplit.ChildPrefab.gameObject, e.Count * brood.MaxAlive * childSplit.Count);
+                    }
                 }
                 foreach (var kv in perWave) need[kv.Key] = Mathf.Max(need.TryGetValue(kv.Key, out int n) ? n : 0, kv.Value);
             }
@@ -135,6 +168,7 @@ namespace MushroomHollow.Gameplay.Enemies
 
         private void Update()
         {
+            if (IsPuppet) return;
             switch (State)
             {
                 case RoomCombatState.Idle:
@@ -180,6 +214,7 @@ namespace MushroomHollow.Gameplay.Enemies
             _rng.Shuffle(_pointBuffer);
 
             int slot = 0;
+            _spawnedThisWave.Clear();
             foreach (WaveEntry e in wave.Entries)
             {
                 if (e.Enemy == null || e.Enemy.Prefab == null) continue;
@@ -197,8 +232,14 @@ namespace MushroomHollow.Gameplay.Enemies
                     Quaternion rot = toCenter.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toCenter) : Quaternion.identity;
 
                     GameObject go = PoolService.Spawn(e.Enemy.Prefab, pos, rot);
-                    if (go.TryGetComponent(out EnemyBrain brain)) Register(brain);
+                    if (go.TryGetComponent(out EnemyBrain brain)) { Register(brain); _spawnedThisWave.Add(brain); }
                 }
+            }
+            if (_eliteRng != null && _spawnedThisWave.Count > 0 && (_eliteEveryWave || index == _eliteWave))
+            {
+                EnemyBrain pick = _eliteRng.Pick(_spawnedThisWave);
+                EliteModifier.Make(pick, (EliteAffix)_eliteRng.Range(0, 4));
+                ElitesSpawned++;
             }
             WaveStarted?.Invoke(index);
             EventBus.Publish(new RoomWaveStarted(this, index, _waves.Count));
@@ -209,6 +250,26 @@ namespace MushroomHollow.Gameplay.Enemies
             if (enemy == null || _alive.Contains(enemy)) return;
             enemy.Group = this;
             _alive.Add(enemy);
+            EnemyRegistered?.Invoke(this, enemy);
+        }
+
+        /// <summary>Con rối: đưa phòng về đúng trạng thái/đợt của Master (khóa cửa, báo đợt mới, mở cửa khi dọn xong).</summary>
+        public void PuppetSync(RoomCombatState state, int waveIndex)
+        {
+            if (State == RoomCombatState.Cleared || state == RoomCombatState.Idle) return;
+            if (State == RoomCombatState.Idle)
+            {
+                State = RoomCombatState.Running;
+                SetDoors(true);
+                EventBus.Publish(new RoomCombatStarted(this));
+            }
+            if (waveIndex > _waveIndex && waveIndex < _waves.Count)
+            {
+                _waveIndex = waveIndex;
+                WaveStarted?.Invoke(waveIndex);
+                EventBus.Publish(new RoomWaveStarted(this, waveIndex, _waves.Count));
+            }
+            if (state == RoomCombatState.Cleared) Clear();
         }
 
         private void Clear()

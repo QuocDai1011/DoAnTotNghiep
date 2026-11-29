@@ -188,6 +188,53 @@ namespace MushroomHollow.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator ThreeFloors_Floor3UsesMotherTreeCore_AndHeartPortalWinsRun()
+        {
+            Time.timeScale = 4f;
+            string dir = "Assets/_Project/Data/Floors/";
+            var cfgs = new[] { "FLR_Floor1", "FLR_Floor2", "FLR_Floor3" }.Select(n => AssetDatabase.LoadAssetAtPath<FloorConfig>(dir + n + ".asset")).ToArray();
+            Set(_floor, "_floorConfigs", cfgs);
+            _floor.FinalFloor = 3;
+            bool won = false;
+            System.Action<FinalFloorCleared> onWin = _ => won = true;
+            EventBus.Subscribe(onWin);
+            try
+            {
+                _floor.StartRun(313131);
+                yield return null;
+                for (int f = 2; f <= 3; f++)
+                {
+                    EventBus.Publish(new FloorExitRequested());
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(f, _floor.Floor);
+                    Assert.IsFalse(won, "Chưa tới tầng cuối thì chưa thắng");
+                }
+                Assert.AreSame(cfgs[2], _floor.CurrentConfig, "Tầng 3 dùng FLR_Floor3");
+                Assert.AreEqual(2.3f, EnemyScaling.HealthMultiplier, 0.001f, "Hệ số máu quái Tầng 3");
+                Assert.IsTrue(_floor.Rooms.All(r => r.Template.Id.StartsWith("room.f3.")));
+
+                foreach (RoomInstance room in _floor.Rooms.OrderBy(r => r.Node.Depth).ToList())
+                {
+                    yield return EnterRoom(room);
+                    if (room.HasCombat) yield return ClearRoom(room, 60f);
+                    Assert.IsTrue(room.IsCleared, room.name + " chưa được dọn");
+                }
+                ExitPortal portal = _floor.RoomOf(_floor.Graph.Boss).GetComponentInChildren<ExitPortal>(true);
+                Assert.IsTrue(portal.gameObject.activeInHierarchy, "Hạ Trái Tim Mốc xong phải hiện cổng");
+                portal.Use();
+                yield return null;
+                yield return null;
+                Assert.IsTrue(won, "Qua cổng Tầng 3 là thắng run");
+            }
+            finally
+            {
+                EventBus.Unsubscribe(onWin);
+                EnemyScaling.Set(1f, 1f);
+            }
+        }
+
         private IEnumerator EnterRoom(RoomInstance room)
         {
             _controller.Teleport(room.transform.position + new Vector3(-2.5f, 0.05f, -2.5f));

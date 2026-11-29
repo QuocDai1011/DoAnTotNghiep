@@ -149,12 +149,12 @@ namespace MushroomHollow.Tests.EditMode
         }
 
         [Test]
-        public void DungeonScene_UsesFloor2_AsFinalFloor()
+        public void DungeonScene_IncludesFloor2()
         {
             string text = System.IO.File.ReadAllText("Assets/_Project/Scenes/Dungeon.unity");
             string guid = AssetDatabase.AssetPathToGUID(Floor2);
             StringAssert.Contains(guid, text, "FloorManager phải có FLR_Floor2 trong danh sách tầng");
-            StringAssert.Contains("_finalFloor: 2", text);
+            StringAssert.IsMatch(@"_finalFloor: [2-9]", text, "Tầng 2 phải nằm trong run (tầng cuối ≥ 2)");
         }
     }
 }

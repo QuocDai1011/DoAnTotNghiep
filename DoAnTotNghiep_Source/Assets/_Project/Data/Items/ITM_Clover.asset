@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d84bc1fe0641458735be84ba9800c, type: 3}
+  m_Name: ITM_Clover
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Items.ItemDefinition
+  _id: item.clover
+  _nameKey: item.clover
+  _displayName: "C\u1ECF B\u1ED1n L\xE1"
+  _description: "+5% c\u01A1 h\u1ED9i qu\xE1i r\u01A1i qu\u1EA3 m\xE1u nh\u1ECF."
+  _rarity: 0
+  _icon: {fileID: 0}
+  _maxStacks: 99
+  _effects:
+  - rid: 6561942135781458022
+  _unlockedByDefault: 0
+  _unlockCost: 50
+  references:
+    version: 2
+    RefIds:
+    - rid: 6561942135781458022
+      type: {class: StatModifierEffect, ns: MushroomHollow.Gameplay.Items, asm: MushroomHollow.Gameplay}
+      data:
+        Stat: 20
+        Amount: 0.05
+        PerExtraStack: 0.05

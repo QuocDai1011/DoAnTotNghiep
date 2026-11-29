@@ -79,7 +79,7 @@ namespace MushroomHollow.Gameplay.Rewards
             for (int i = 0; i < players.Count; i++)
             {
                 Health p = players[i];
-                if (p == null || p.IsDead || !InRange(p.transform.position)) continue;
+                if (p == null || p.IsProxy || p.IsDead || !InRange(p.transform.position)) continue;
                 Interaction.InteractPrompt.Request(Kind == RewardKind.Boon ? "Bấm E để chọn phước lành" : "Bấm E để chọn vật phẩm", 5);
                 if (!_controllers.TryGetValue(p, out PlayerController pc)) _controllers[p] = pc = p.GetComponent<PlayerController>();
                 if (pc != null && pc.CurrentInput.IsPressed(PlayerButtons.Interact)) { Open(p.gameObject); return; }

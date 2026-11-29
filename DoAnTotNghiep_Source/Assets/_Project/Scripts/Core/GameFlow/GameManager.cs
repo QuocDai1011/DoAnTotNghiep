@@ -39,9 +39,23 @@ namespace MushroomHollow.Core
             if (transform.parent == null) DontDestroyOnLoad(gameObject);
         }
 
+        private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+        private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        /// <summary>
+        /// Scene được nạp thẳng (không qua <see cref="RequestState"/>: chơi lại run, đường dự phòng, test):
+        /// suy lại trạng thái từ tên scene để Hub/Run luôn khớp với scene đang mở.
+        /// </summary>
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (IsTransitioning || mode != LoadSceneMode.Single) return;
+            GameState inferred = InferStateFromScene(scene.name);
+            if (inferred != GameState.Boot && inferred != State) SetState(inferred);
         }
 
         private void Start()
@@ -92,6 +106,12 @@ namespace MushroomHollow.Core
             }
             StartCoroutine(LoadSceneThenSetState(sceneName, next));
             return true;
+        }
+
+        /// <summary>Đặt trạng thái khi scene được nạp lại trực tiếp (Chơi lại một run), không qua luật chuyển.</summary>
+        public void MarkStateWithoutLoad(GameState state)
+        {
+            if (State != state) SetState(state);
         }
 
         private IEnumerator LoadSceneThenSetState(string sceneName, GameState next)

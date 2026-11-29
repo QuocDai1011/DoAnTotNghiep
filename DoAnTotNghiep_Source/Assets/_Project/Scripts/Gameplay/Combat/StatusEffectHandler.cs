@@ -87,6 +87,8 @@ namespace MushroomHollow.Gameplay.Combat
         public void Apply(StatusType type, float duration, GameObject source = null, float magnitude = 0f)
         {
             if (duration <= 0f || (_health != null && _health.IsDead)) return;
+            // Co-op: hiệu ứng lên quái ở máy không phải Master được chuyển cho Master (quái chỉ mô phỏng ở đó).
+            if (NetGate.Current != null && NetGate.Current.InterceptStatus(this, type, duration, source, magnitude)) return;
 
             switch (type)
             {

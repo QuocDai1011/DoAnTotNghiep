@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace MushroomHollow.UI.Hud
 {
     /// <summary>
-    /// HUD trong trận (GDD mục 10): máu + năng lượng + Hạt Vàng (góc trên trái), 4 ô hành động có đồng hồ hồi chiêu
+    /// HUD trong trận (GDD mục 10): máu + năng lượng + Hạt Vàng + Bào Tử trong kho (góc trên trái), 4 ô hành động có đồng hồ hồi chiêu
     /// (dưới giữa), dòng nhắc tương tác (dưới), bảng hướng dẫn phím (phím H; tự hiện 8 s đầu run).
     /// Tự tìm người chơi đầu tiên trong CombatRegistry; chỉ đọc dữ liệu, không đụng logic chiến đấu.
     /// </summary>
@@ -62,7 +62,7 @@ namespace MushroomHollow.UI.Hud
                 _energyFill.GetComponent<UnityEngine.UI.Image>().color = EnergyColor(_energy.Type);
                 _energyText.text = $"{EnergyName(_energy.Type)} {_energy.Current:0}/{_energy.Max:0}";
             }
-            if (_wallet != null) _goldText.text = $"Hạt Vàng: {_wallet.Gold}";
+            if (_wallet != null) _goldText.text = $"Hạt Vàng: {_wallet.Gold}   <color=#d9b3ff>Bào Tử: {Gameplay.Meta.MetaProgress.Spores}</color>";
             _className.text = _class != null && _class.Current != null ? _class.Current.DisplayName : "";
 
             // 4 ô
@@ -83,8 +83,8 @@ namespace MushroomHollow.UI.Hud
 
         private void Bind()
         {
-            if (CombatRegistry.Players.Count == 0) return;
-            _player = CombatRegistry.Players[0];
+            _player = CombatRegistry.LocalPlayer;
+            if (_player == null) return;
             _energy = _player.GetComponent<PlayerEnergy>();
             _runner = _player.GetComponent<AbilityRunner>();
             _wallet = _player.GetComponent<Wallet>();

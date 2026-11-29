@@ -119,6 +119,7 @@ namespace MushroomHollow.Gameplay.Classes
             if (_playerStats != null)
             {
                 _playerStats.SetBase(def.MaxHealth, def.Armor, def.MoveSpeed, def.CritChance);
+                _playerStats.Sheet.BaseCritMultiplier = def.CritMultiplier;
                 _playerStats.Recompute(refillHealth: true);
             }
 
