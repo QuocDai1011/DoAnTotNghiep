@@ -17,6 +17,10 @@ namespace MushroomHollow.Network
 
         public NetCombat(NetSession session) => _session = session;
 
+        /// <summary>Chẩn đoán: số đòn Master báo trúng nhân vật của máy này và đòn gần nhất.</summary>
+        public static int RemoteHits { get; private set; }
+        public static string LastRemoteHit { get; private set; } = "";
+
         public bool IsAuthority
         {
             get
@@ -106,6 +110,8 @@ namespace MushroomHollow.Network
             Health local = CombatRegistry.LocalPlayer;
             if (local == null) return;
             GameObject source = NetRoomState.SourceOfSlot(enemySlot);
+            RemoteHits++;
+            LastRemoteHit = $"ô {enemySlot} ({(source != null ? source.name : "?")}) {damage.BaseDamage:0} st, bật lùi {damage.Knockback:0.0}";
             DamageInfo info = damage.ToInfo(source);
             s_applyingRemote = true;
             try

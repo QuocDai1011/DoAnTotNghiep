@@ -224,7 +224,8 @@ namespace MushroomHollow.Gameplay.Run
                 MetaProgress.Count("kills");
                 MetaProgress.RecordQuest(QuestKind.KillEnemy, id, 1);
             }
-            if (e.Target == Player && Player.GetComponent<DebugAutoRevive>() == null) _deathAt = Time.unscaledTime + _deathDelay;
+            // Co-op (T18): chết = Gục, chưa thua; tầng Network báo thua khi cả đội không còn ai đứng.
+            if (e.Target == Player && Player.GetComponent<DebugAutoRevive>() == null && !Village.PartySession.Active) _deathAt = Time.unscaledTime + _deathDelay;
         }
 
         private void OnRoomCleared(RoomCleared e)
@@ -248,7 +249,11 @@ namespace MushroomHollow.Gameplay.Run
             if (!_potionUsed) MetaProgress.RecordQuest(QuestKind.BossNoPotion, id, 1);
         }
 
-        private void OnFinalFloor(FinalFloorCleared e) => End(victory: true);
+        private void OnFinalFloor(FinalFloorCleared e)
+        {
+            Debug.Log($"[RunManager] Qua tầng cuối ({e.Floor}): thắng.");
+            End(victory: true);
+        }
 
         private void Update()
         {

@@ -24,6 +24,12 @@ namespace MushroomHollow.Gameplay
         [SerializeField] private AbilityDefinition[] _abilities;
         [Header("Hiệu ứng dùng chung (nạp được ở mọi scene)")]
         [SerializeField] private GameObject _telegraphCircle;
+        [Header("Co-op (T18)")]
+        [Tooltip("Prefab đạn của người chơi: máy khác dựng lại hình ảnh theo chỉ số trong danh sách này.")]
+        [SerializeField] private GameObject[] _netProjectiles;
+        [SerializeField] private Material _ghostMaterial;
+        [SerializeField] private Material _teamRingMaterial;
+        [SerializeField] private GameObject _pingMarker;
 
         private Dictionary<string, DefinitionBase> _byId;
         private static GameDatabase s_instance;
@@ -37,6 +43,13 @@ namespace MushroomHollow.Gameplay
         public IReadOnlyList<AbilityDefinition> Abilities => _abilities;
         /// <summary>Vòng đỏ báo trước (tinh anh Nổ Tung).</summary>
         public GameObject TelegraphCircle => _telegraphCircle;
+        public IReadOnlyList<GameObject> NetProjectiles => _netProjectiles ?? System.Array.Empty<GameObject>();
+        /// <summary>Vật liệu trong suốt của hồn ma.</summary>
+        public Material GhostMaterial => _ghostMaterial;
+        /// <summary>Vòng màu dưới chân đồng đội (màu theo người chơi, đặt bằng MaterialPropertyBlock).</summary>
+        public Material TeamRingMaterial => _teamRingMaterial;
+        /// <summary>Dấu ping (chuột giữa).</summary>
+        public GameObject PingMarker => _pingMarker;
 
         public T Find<T>(string id) where T : DefinitionBase
         {
@@ -64,6 +77,11 @@ namespace MushroomHollow.Gameplay
         {
             _items = items; _boons = boons; _classes = classes; _enemies = enemies; _abilities = abilities;
             _byId = null;
+        }
+
+        public void EditorSetupCoop(GameObject[] netProjectiles, Material ghost, Material ring, GameObject ping)
+        {
+            _netProjectiles = netProjectiles; _ghostMaterial = ghost; _teamRingMaterial = ring; _pingMarker = ping;
         }
 #endif
     }

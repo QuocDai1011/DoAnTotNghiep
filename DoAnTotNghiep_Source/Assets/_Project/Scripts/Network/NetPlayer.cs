@@ -4,6 +4,11 @@ using MushroomHollow.Gameplay;
 using MushroomHollow.Gameplay.Animation;
 using MushroomHollow.Gameplay.Classes;
 using MushroomHollow.Gameplay.Combat;
+using MushroomHollow.Gameplay.Dungeon;
+using MushroomHollow.Gameplay.Feedback;
+using MushroomHollow.Gameplay.Interaction;
+using MushroomHollow.Gameplay.Player;
+using MushroomHollow.Core;
 using UnityEngine;
 
 namespace MushroomHollow.Network
@@ -28,6 +33,24 @@ namespace MushroomHollow.Network
         [Networked] public int MaxHp { get; set; }
         [Networked] public NetworkBool Dead { get; set; }
         [Networked] public int SceneKey { get; set; }
+        /// <summary>Trạng thái co-op (T18): Đứng / Gục / Hồn ma.</summary>
+        [Networked] public byte Life { get; set; }
+        /// <summary>Phiếu luật cửa (<see cref="PartyVote"/>): đang đứng ở cửa / cổng nào.</summary>
+        [Networked] public int Vote { get; set; }
+
+        /// <summary>Màu nhận diện theo người chơi (vòng dưới chân, mũi tên, ping, tên).</summary>
+        public static Color ColorOf(int playerId) => (playerId % 4) switch
+        {
+            1 => new Color(0.35f, 0.85f, 1f),
+            2 => new Color(1f, 0.6f, 0.25f),
+            3 => new Color(0.55f, 1f, 0.45f),
+            _ => new Color(1f, 0.45f, 0.8f),
+        };
+
+        public static IEnumerable<NetPlayer> All => s_byPlayer.Values;
+        public LifeState LifeState => (LifeState)Life;
+        public Color Color => ColorOf(PlayerId);
+        public string ClassId => _lobby != null ? _lobby.ClassId.ToString() : string.Empty;
 
         private LobbyPlayer _lobby;
         private Health _boundLocal;
@@ -36,6 +59,11 @@ namespace MushroomHollow.Network
         private Health _proxyHealth;
         private CharacterAnimator _proxyAnimator;
         private string _proxyClass;
+        private CoopLife _boundLife;
+        private GhostLook _proxyGhost;
+        private bool _proxyGhostShown;
+        private float _reviveHeld;
+        private static MaterialPropertyBlock s_mpb; // tạo khi dùng: không được tạo trong khởi tạo tĩnh của MonoBehaviour
 
         public int PlayerId => Object != null ? Object.StateAuthority.PlayerId : -1;
         public bool IsLocal => Object != null && HasStateAuthority;
@@ -88,7 +116,9 @@ namespace MushroomHollow.Network
             Health local = CombatRegistry.LocalPlayer;
             if (local != _boundLocal) Bind(local);
             SceneKey = NetScene.CurrentKey;
-            if (local == null) return;
+            Vote = PartyVote.Current;
+            if (local == null) { Life = 0; return; }
+            Life = _boundLife != null ? (byte)_boundLife.State : (byte)0;
             Position = local.transform.position;
             Yaw = local.transform.eulerAngles.y;
             Hp = local.Current;
@@ -103,13 +133,61 @@ namespace MushroomHollow.Network
             if (local == null) return;
             _boundAnimator = local.GetComponent<CharacterAnimator>();
             if (_boundAnimator != null) _boundAnimator.Cue += OnLocalCue;
+            _boundLife = local.GetComponent<CoopLife>();
+            if (_boundLife == null) _boundLife = local.gameObject.AddComponent<CoopLife>();
+            Projectile.Launched += OnLocalProjectile;
         }
 
         private void Unbind()
         {
             if (_boundAnimator != null) _boundAnimator.Cue -= OnLocalCue;
+            Projectile.Launched -= OnLocalProjectile;
             _boundAnimator = null;
             _boundLocal = null;
+            _boundLife = null;
+        }
+
+        /// <summary>Đạn do nhân vật của tôi bắn: gửi "sự kiện bắn" cho máy khác dựng lại hình ảnh (không sát thương).</summary>
+        private void OnLocalProjectile(Projectile p, Vector3 origin, Vector3 dir, Projectile.LaunchSettings settings)
+        {
+            if (_boundLocal == null || p == null || p.Damage.Source != _boundLocal.gameObject) return;
+            if (Object == null || !Object.IsValid || !HasStateAuthority) return;
+            GameDatabase db = GameDatabase.Instance;
+            GameObject prefab = p.TryGetComponent(out PooledObject po) ? po.SourcePrefab : null;
+            if (db == null || prefab == null) return;
+            IReadOnlyList<GameObject> list = db.NetProjectiles;
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] == prefab) { RPC_Shot(i, origin, dir, settings.Speed, settings.Range, settings.Radius, settings.Scale); return; }
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.Proxies, Channel = RpcChannel.Unreliable)]
+        public void RPC_Shot(int index, Vector3 origin, Vector3 dir, float speed, float range, float radius, float scale)
+        {
+            if (SceneKey != NetScene.CurrentKey) return;
+            GameDatabase db = GameDatabase.Instance;
+            if (db == null || index < 0 || index >= db.NetProjectiles.Count || db.NetProjectiles[index] == null) return;
+            Projectile p = PoolService.Spawn(db.NetProjectiles[index], origin, Quaternion.LookRotation(dir)).GetComponent<Projectile>();
+            if (p != null) p.LaunchCosmetic(origin, dir, new Projectile.LaunchSettings { Speed = speed, Range = range, Radius = radius, Scale = scale });
+        }
+
+        /// <summary>Đồng đội cứu tôi (giữ E 3 s cạnh bản sao đang gục của tôi).</summary>
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+        public void RPC_Revive()
+        {
+            if (_boundLife != null && _boundLife.State == LifeState.Downed) _boundLife.Revive();
+        }
+
+        /// <summary>Ping (chuột giữa): mọi máy hiện dấu màu của tôi tại điểm này.</summary>
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RPC_Ping(Vector3 point)
+        {
+            if (SceneKey != NetScene.CurrentKey) return;
+            PingMarker.Show(point, Color);
+        }
+
+        public void Ping(Vector3 point)
+        {
+            if (Object != null && Object.IsValid && HasStateAuthority) RPC_Ping(point);
         }
 
         private void OnLocalCue(AnimCueKind kind, int arg, float duration)
@@ -151,6 +229,35 @@ namespace MushroomHollow.Network
             if (Dead && !_proxyHealth.IsDead) _proxyHealth.NetworkKill(null);
             else if (!Dead && _proxyHealth.IsDead) _proxyHealth.ResetHealth();
             if (!Dead) _proxyHealth.SetNetworkHealth(Hp, MaxHp);
+
+            bool ghost = LifeState == LifeState.Ghost;
+            if (ghost != _proxyGhostShown)
+            {
+                _proxyGhostShown = ghost;
+                GameDatabase db = GameDatabase.Instance;
+                if (ghost) { _proxyGhost.Apply(db != null ? db.GhostMaterial : null); _proxyAnimator?.PlayGhost(); }
+                else _proxyGhost.Clear();
+            }
+            UpdateRescue();
+        }
+
+        /// <summary>Máy tôi: đứng cạnh bản sao đang gục của người này và giữ E 3 s → gửi lệnh cứu cho chủ nhân vật.</summary>
+        private void UpdateRescue()
+        {
+            Health me = CombatRegistry.LocalPlayer;
+            if (LifeState != LifeState.Downed || me == null || me.IsDead || !me.TryGetComponent(out PlayerController pc)) { _reviveHeld = 0f; return; }
+            Vector3 d = me.transform.position - _proxy.transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 2f * 2f) { _reviveHeld = 0f; return; }
+            if (pc.CurrentInput.IsHeld(PlayerButtons.Interact)) _reviveHeld += Time.deltaTime;
+            else _reviveHeld = 0f;
+            int pct = Mathf.Clamp(Mathf.RoundToInt(_reviveHeld / CoopLife.ReviveHoldTime * 100f), 0, 100);
+            InteractPrompt.Request(_reviveHeld > 0f ? $"Đang cứu P{PlayerId}... {pct}%" : $"Giữ E {CoopLife.ReviveHoldTime:0} s để cứu P{PlayerId}", 40);
+            if (_reviveHeld >= CoopLife.ReviveHoldTime)
+            {
+                _reviveHeld = 0f;
+                RPC_Revive();
+            }
         }
 
         private void CreateProxy(string classId)
@@ -186,6 +293,22 @@ namespace MushroomHollow.Network
                 model.name = "Model";
             }
             _proxyAnimator = go.AddComponent<CharacterAnimator>();
+            _proxyGhost = go.AddComponent<GhostLook>();
+            _proxyGhostShown = false;
+            if (db != null && db.TeamRingMaterial != null)
+            {
+                GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Destroy(ring.GetComponent<Collider>());
+                ring.name = "TeamRing";
+                ring.transform.SetParent(go.transform, false);
+                ring.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+                ring.transform.localScale = new Vector3(1.1f, 0.01f, 1.1f);
+                var mr = ring.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = db.TeamRingMaterial;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                (s_mpb ??= new MaterialPropertyBlock()).SetColor("_BaseColor", Color);
+                mr.SetPropertyBlock(s_mpb);
+            }
 
             go.SetActive(true);
             health.SetNetworkHealth(Hp > 0 ? Hp : 1, MaxHp > 0 ? MaxHp : 100);
@@ -202,6 +325,8 @@ namespace MushroomHollow.Network
             _proxy = null;
             _proxyHealth = null;
             _proxyAnimator = null;
+            _proxyGhost = null;
+            _proxyGhostShown = false;
             _proxyClass = null;
         }
 

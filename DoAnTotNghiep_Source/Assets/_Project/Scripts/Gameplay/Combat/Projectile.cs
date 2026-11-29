@@ -48,6 +48,12 @@ namespace MushroomHollow.Gameplay.Combat
         private float _travelled;
         private bool _flying;
 
+        /// <summary>Đạn vừa được bắn thật (không phải bản dựng lại hình ảnh). Co-op: gửi cho máy khác.</summary>
+        public static event System.Action<Projectile, Vector3, Vector3, LaunchSettings> Launched;
+
+        /// <summary>Đạn chỉ để nhìn (dựng lại từ máy khác): bay và chạm tường nhưng không trúng ai.</summary>
+        public bool IsCosmetic { get; private set; }
+
         public DamageInfo Damage => _damage;
         public Vector3 Direction => _direction;
         /// <summary>Đạn kết thúc vì chạm tường (Tên Tách cần pháp tuyến tường).</summary>
@@ -67,6 +73,29 @@ namespace MushroomHollow.Gameplay.Combat
             HitWall = false;
             WallNormal = Vector3.zero;
             _flying = true;
+            IsCosmetic = false;
+            transform.SetPositionAndRotation(origin, Quaternion.LookRotation(_direction));
+            transform.localScale = Vector3.one * (settings.Scale > 0f ? settings.Scale : 1f);
+            Launched?.Invoke(this, origin, _direction, settings);
+        }
+
+        /// <summary>Bay để nhìn: dựng lại đạn người chơi khác bắn (không mục tiêu, không sát thương).</summary>
+        public void LaunchCosmetic(Vector3 origin, Vector3 direction, LaunchSettings settings)
+        {
+            settings.TargetMask = 0;
+            settings.FarBonus = 0f;
+            direction.y = 0f;
+            _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+            _origin = origin;
+            _s = settings;
+            _damage = default;
+            _listener = null;
+            _travelled = 0f;
+            _hit.Clear();
+            HitWall = false;
+            WallNormal = Vector3.zero;
+            _flying = true;
+            IsCosmetic = true;
             transform.SetPositionAndRotation(origin, Quaternion.LookRotation(_direction));
             transform.localScale = Vector3.one * (settings.Scale > 0f ? settings.Scale : 1f);
         }
@@ -124,7 +153,10 @@ namespace MushroomHollow.Gameplay.Combat
             PoolService.Release(gameObject);
         }
 
-        void IPoolable.OnSpawned() { _flying = false; _hit.Clear(); }
+        void IPoolable.OnSpawned() { _flying = false; _hit.Clear(); IsCosmetic = false; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Launched = null;
         void IPoolable.OnDespawned() { _flying = false; _listener = null; }
     }
 }

@@ -37,6 +37,13 @@ namespace MushroomHollow.Gameplay.Dungeon
                 Vector3 d = p.transform.position - transform.position;
                 d.y = 0f;
                 if (d.sqrMagnitude > _radius * _radius) continue;
+                if (Village.PartySession.Active)
+                {
+                    // Co-op (T18): cả đội cùng đứng ở cổng 2 s, hoặc một người đứng 10 s → Master đưa cả đội xuống tầng.
+                    PartyVote.Request(PartyVote.Portal);
+                    Interaction.InteractPrompt.Request($"Cổng xuống tầng · cả đội cùng đứng {PartyVote.TeamSeconds:0} s, hoặc một người đứng {PartyVote.SoloSeconds:0} s", 10);
+                    return;
+                }
                 Interaction.InteractPrompt.Request("Bấm E để đi qua cổng", 10);
                 if (!_controllers.TryGetValue(p, out PlayerController pc)) _controllers[p] = pc = p.GetComponent<PlayerController>();
                 if (pc != null && pc.CurrentInput.IsPressed(PlayerButtons.Interact)) Use();

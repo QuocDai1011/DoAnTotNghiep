@@ -23,7 +23,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
     [DisallowMultipleComponent]
-    public sealed class CrystalSpiderBoss : MonoBehaviour, IBossController, IStunnable
+    public sealed class CrystalSpiderBoss : MonoBehaviour, IBossController, IStunnable, IPuppetBoss
     {
         public const string BossName = "Nhện Pha Lê";
         public const string BossId = "boss.crystal_spider";
@@ -113,7 +113,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
         public bool IsOnCeiling => _hidden;
         public BehaviorTree Tree => _tree;
         public Health Health => _health;
-        public Health Target => _perception != null ? _perception.Target : null;
+        public Health Target => IsPuppet ? _puppetTarget : (_perception != null ? _perception.Target : null);
         /// <summary>Tên hành động đang chạy (test, debug).</summary>
         public string CurrentAction { get; private set; } = "-";
         public IReadOnlyList<ExplodingCrystal> Crystals => _crystals;
@@ -148,6 +148,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             _home = transform.position;
             _active = true;
             _agent.enabled = true;
+            if (IsPuppet) { _agent.updatePosition = false; _agent.updateRotation = false; }
             _visual?.PlaySpawn(0.8f);
             _tree.Register();
         }
@@ -210,22 +211,31 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             new Sequence(name, new Condition(name + ": rảnh?", () => !_busy && when()), node);
 
         /// <summary>Hành động đặt cờ "đang bận" từ lúc bắt đầu tới khi xong hoặc bị ngắt.</summary>
-        private ActionNode Act(string name, Func<float, BtStatus> tick, Action enter, Action abort) =>
-            new(name,
-                dt =>
-                {
-                    BtStatus s = tick(dt);
-                    if (s != BtStatus.Running) { _busy = false; CurrentAction = "-"; }
-                    return s;
-                },
-                () => { _busy = true; CurrentAction = name; enter?.Invoke(); },
-                () => { _busy = false; CurrentAction = "-"; abort?.Invoke(); });
+        private ActionNode Act(string name, Func<float, BtStatus> tick, Action enter, Action abort)
+        {
+            BtStatus T(float dt)
+            {
+                BtStatus s = tick(dt);
+                if (s != BtStatus.Running) { _busy = false; CurrentAction = "-"; }
+                return s;
+            }
+            void E() { _busy = true; CurrentAction = name; enter?.Invoke(); }
+            void A() { _busy = false; CurrentAction = "-"; abort?.Invoke(); }
+            int id = _replay.Register(T, E, A); // con rối diễn lại theo id
+            return new ActionNode(name, T, () => { BeginCue(id); E(); }, A);
+        }
 
         private void Update()
         {
             if (!_active) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (IsPuppet)
+            {
+                if (!_health.IsDead) _replay.Tick(dt);
+                if (_agent.enabled) _agent.nextPosition = transform.position; // vị trí do ảnh chụp đặt
+                return;
+            }
             if (!_health.IsDead && _perception != null) _perception.Tick(Time.time, dt);
             _tree.Tick(dt); // một boss → cây chạy mỗi khung hình
         }
@@ -373,12 +383,12 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             int grown = 0;
             for (int attempt = 0; attempt < count * 12 && grown < count; attempt++)
             {
-                Vector2 r = Random.insideUnitCircle * _arenaRadius;
+                Vector2 r = InsideUnitCircle() * _arenaRadius;
                 Vector3 p = _home + new Vector3(r.x, 0f, r.y);
                 if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) continue;
                 p = hit.position;
                 if (TooClose(p)) continue;
-                ExplodingCrystal c = PoolService.Spawn(_crystalPrefab, p, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                ExplodingCrystal c = PoolService.Spawn(_crystalPrefab, p, Quaternion.Euler(0f, _rng.Range(0f, 360f), 0f));
                 _crystals.Add(c);
                 grown++;
             }
@@ -572,11 +582,11 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             if (index % 2 == 0 && target != null && !target.IsDead) p = target.transform.position;
             else
             {
-                Vector2 r = Random.insideUnitCircle * _arenaRadius;
+                Vector2 r = InsideUnitCircle() * _arenaRadius;
                 p = _home + new Vector3(r.x, 0f, r.y);
             }
             if (NavMesh.SamplePosition(p, out NavMeshHit hit, 2f, NavMesh.AllAreas)) p = hit.position;
-            FallingCrystal f = PoolService.Spawn(_fallingPrefab, p, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            FallingCrystal f = PoolService.Spawn(_fallingPrefab, p, Quaternion.Euler(0f, _rng.Range(0f, 360f), 0f));
             f.Launch(p, 1f, _dropRadius, Damage(_dropDamage, 4f));
             _drops.Add(f);
         }
@@ -609,8 +619,8 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             _timer = 0f;
             _beams.Clear();
             if (_beamPrefab == null) return;
-            float start = Random.Range(0f, 360f);
-            float speed = _beamSpeed * (Random.value < 0.5f ? -1f : 1f);
+            float start = _rng.Range(0f, 360f);
+            float speed = _beamSpeed * (_rng.Value < 0.5f ? -1f : 1f);
             DamageInfo d = Damage(_beamDamage, 3f);
             for (int i = 0; i < _beamCount; i++)
             {
@@ -653,10 +663,90 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
             _timer += dt;
             if (_timer < _transitionInvulnerable) return BtStatus.Running;
             _visual?.SetTelegraph(0f);
-            Phase++;
-            EventBus.Publish(new FloatingText(Phase == 2 ? "Leo trần!" : "Pha lê phản chiếu!", transform.position + Vector3.up * 2f, new Color(0.7f, 0.85f, 1f)));
+            CompleteTransition();
             return BtStatus.Success;
         }
+
+        private void CompleteTransition()
+        {
+            Phase++;
+            EventBus.Publish(new FloatingText(Phase == 2 ? "Leo trần!" : "Pha lê phản chiếu!", transform.position + Vector3.up * 2f, new Color(0.7f, 0.85f, 1f)));
+        }
+
+        public void SetPuppet(bool on)
+        {
+            if (IsPuppet == on) return;
+            IsPuppet = on;
+            if (on)
+            {
+                _replay.Abort();
+                _busy = false;
+                if (_agent.enabled) { Stop(); _agent.updatePosition = false; _agent.updateRotation = false; }
+                return;
+            }
+            _replay.Abort();
+            if (_agent.enabled) { _agent.updatePosition = true; _agent.updateRotation = true; if (_agent.isOnNavMesh) _agent.Warp(transform.position); }
+        }
+
+        public void PuppetPhase(int phase, bool flag)
+        {
+            if (!IsPuppet || _health.IsDead) return;
+            while (Phase < phase && Phase < 3)
+            {
+                _replay.Abort();
+                _visual?.SetTelegraph(0f);
+                CameraShake.Shake(0.8f);
+                CompleteTransition();
+            }
+        }
+
+        // ---------- Co-op: con rối (T18) ----------
+        private readonly BossActionReplay _replay = new();
+        private SeededRandom _rng = new(1);
+        private Health _puppetTarget;
+
+        public bool IsPuppet { get; private set; }
+        public bool PhaseFlag => false;
+        public event Action<byte, Vector3, int> SkillCue;
+
+        /// <summary>Master bắt đầu chiêu <paramref name="id"/>: gieo seed riêng của chiêu (để con rối diễn y hệt) rồi gửi cue.</summary>
+        private void BeginCue(int id)
+        {
+            if (IsPuppet) return;
+            int seed = Random.Range(1, int.MaxValue);
+            _rng = new SeededRandom(seed);
+            Health t = _perception != null ? _perception.Target : null;
+            SkillCue?.Invoke((byte)id, t != null ? t.transform.position : transform.position, seed);
+        }
+
+        public void PuppetCue(byte id, Vector3 point, int seed)
+        {
+            if (!IsPuppet || !_active || _health.IsDead) return;
+            _rng = new SeededRandom(seed);
+            _puppetTarget = NearestPlayer(point);
+            _replay.Start(id);
+        }
+
+        private static Health NearestPlayer(Vector3 point)
+        {
+            Health best = null;
+            float bestD = float.PositiveInfinity;
+            foreach (Health p in CombatRegistry.Players)
+            {
+                if (p == null || p.IsDead) continue;
+                float d = (p.transform.position - point).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            return best;
+        }
+
+        private Vector2 InsideUnitCircle()
+        {
+            float a = _rng.Range(0f, Mathf.PI * 2f);
+            float r = Mathf.Sqrt(_rng.Value);
+            return new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+        }
+
 
         // ---------- Khác ----------
         public bool ApplyStun(float duration)

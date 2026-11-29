@@ -235,6 +235,18 @@ namespace MushroomHollow.Gameplay.Enemies
                     if (go.TryGetComponent(out EnemyBrain brain)) { Register(brain); _spawnedThisWave.Add(brain); }
                 }
             }
+            // Co-op (T18): mỗi người thêm vào nhóm → thêm 1 quái mỗi đợt (lấy lần lượt loại quái của đợt).
+            int extra = EnemyScaling.ExtraEnemiesPerWave;
+            for (int k = 0, guard = 0; k < extra && guard < extra + wave.Entries.Count; guard++)
+            {
+                WaveEntry e = wave.Entries[guard % wave.Entries.Count];
+                if (e.Enemy == null || e.Enemy.Prefab == null) continue;
+                Vector3 pos = _pointBuffer.Count > 0 ? _pointBuffer[(slot + k) % _pointBuffer.Count].position : transform.position;
+                pos += new Vector3(_rng.Range(-1f, 1f), 0f, _rng.Range(-1f, 1f));
+                GameObject go = PoolService.Spawn(e.Enemy.Prefab, pos, Quaternion.identity);
+                if (go.TryGetComponent(out EnemyBrain brain)) { Register(brain); _spawnedThisWave.Add(brain); }
+                k++;
+            }
             if (_eliteRng != null && _spawnedThisWave.Count > 0 && (_eliteEveryWave || index == _eliteWave))
             {
                 EnemyBrain pick = _eliteRng.Pick(_spawnedThisWave);

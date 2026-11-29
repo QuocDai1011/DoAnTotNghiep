@@ -61,7 +61,21 @@ namespace MushroomHollow.Gameplay.Player
         public Vector3 Velocity => _isDashing ? _dashVelocity : _velocity;
         public Vector3 Facing => transform.forward;
         /// <summary>Input của khung hình. Đã chết thì trả về rỗng: không chạy, chém, lướt được (mọi script đọc qua đây).</summary>
-        public PlayerInputData CurrentInput => _input != null && !IsDead ? _input.Current : default;
+        public PlayerInputData CurrentInput
+        {
+            get
+            {
+                if (_input == null) return default;
+                if (!IsDead) return _input.Current;
+                if (!GhostMode) return default;
+                // Hồn ma (co-op): chỉ đi lại và quay hướng, không đánh / lướt / tương tác.
+                PlayerInputData d = _input.Current;
+                return new PlayerInputData { Move = d.Move, AimDirection = d.AimDirection, AimPoint = d.AimPoint, IsStickAim = d.IsStickAim };
+            }
+        }
+
+        /// <summary>Hồn ma co-op (quyết định 11): đã chết nhưng vẫn đi lại tự do; không tấn công, quái không nhắm.</summary>
+        public bool GhostMode { get; set; }
         public bool IsDead => _health != null && _health.IsDead;
 
         private void Awake()

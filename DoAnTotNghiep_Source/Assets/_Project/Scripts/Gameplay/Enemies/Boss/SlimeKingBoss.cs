@@ -18,7 +18,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
     [DisallowMultipleComponent]
-    public sealed class SlimeKingBoss : MonoBehaviour, IBossController, IDamageReducer, IStunnable
+    public sealed class SlimeKingBoss : MonoBehaviour, IBossController, IDamageReducer, IStunnable, IPuppetBoss
     {
         public const string BossName = "Vua Slime Mốc";
         public const string BossId = "boss.slime_king";
@@ -83,6 +83,7 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
 
         /// <summary>Máy không phải Master: không chạy cây hành vi, chỉ diễn lại theo ảnh chụp + cue kỹ năng của Master.</summary>
         public bool IsPuppet { get; private set; }
+        public bool PhaseFlag => Merged;
 
         /// <summary>Master ra kỹ năng (id, điểm, seed) – mạng gửi cho các máy khác diễn lại.</summary>
         public event System.Action<byte, Vector3, int> SkillCue;

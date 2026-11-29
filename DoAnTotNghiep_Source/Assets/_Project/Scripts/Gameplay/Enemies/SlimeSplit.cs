@@ -25,6 +25,9 @@ namespace MushroomHollow.Gameplay.Enemies
         public EnemyBrain ChildPrefab => _childPrefab;
         public int Count => _count;
 
+        /// <summary>Lần chết kế tiếp không tách (boss chết kéo quái triệu hồi tan theo – không để lại slime con).</summary>
+        public bool SuppressNextSplit { get; set; }
+
         private void Awake()
         {
             _brain = GetComponent<EnemyBrain>();
@@ -36,6 +39,7 @@ namespace MushroomHollow.Gameplay.Enemies
 
         private void OnDied(Health _)
         {
+            if (SuppressNextSplit) { SuppressNextSplit = false; return; }
             if (_childPrefab == null) return;
             if (!NetGate.IsAuthority) return; // co-op: slime con do Master sinh, ảnh chụp phòng gửi về
             Vector3 origin = transform.position;

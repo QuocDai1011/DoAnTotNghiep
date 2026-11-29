@@ -27,6 +27,7 @@ namespace MushroomHollow.Network
         private NetworkRunner _runner;
         private bool _busy;
         private NetCombat _combat;
+        private int _lastPartySize = 1;
 
         /// <summary>
         /// Chơi đơn tự chạy qua GameMode.Single khi ở làng / hầm ngục (T17: một đường code cho chơi đơn và co-op).
@@ -80,6 +81,9 @@ namespace MushroomHollow.Network
 
         private void Update()
         {
+            // Độ khó theo số người (T18): Master đọc khi sinh quái / boss.
+            int party = IsShared ? Mathf.Max(1, LobbyPlayer.All.Count) : 1;
+            if (party != _lastPartySize) { _lastPartySize = party; Gameplay.Enemies.EnemyScaling.PartySize = party; }
             if (_busy) return;
             GameManager gm = GameManager.Instance;
             bool inWorld = gm != null && (gm.State == GameState.Hub || gm.State == GameState.Run || gm.State == GameState.Paused);
@@ -106,7 +110,8 @@ namespace MushroomHollow.Network
         private void UpdateRoomState(GameManager gm)
         {
             if (_roomStatePrefab == null || !IsMaster) return;
-            bool inDungeon = NetScene.Floor != null && (gm == null || gm.State == GameState.Run || gm.State == GameState.Paused);
+            // Giữ tới khi rời scene hầm ngục (kể cả màn tổng kết): hủy sớm làm mất RPC cuối (thắng / thua cả đội) ở máy khác.
+            bool inDungeon = NetScene.Floor != null;
             NetRoomState current = NetRoomState.Current;
             if (inDungeon && current == null)
                 _runner.Spawn(_roomStatePrefab, flags: NetworkSpawnFlags.SharedModeStateAuthMasterClient | NetworkSpawnFlags.DontDestroyOnLoad);

@@ -3,7 +3,12 @@ using System.Text.RegularExpressions;
 using Fusion;
 using Fusion.Editor;
 using Fusion.Photon.Realtime;
+using MushroomHollow.Gameplay;
+using MushroomHollow.Gameplay.Combat;
+using MushroomHollow.Gameplay.Feedback;
+using MushroomHollow.Gameplay.Player;
 using MushroomHollow.Network;
+using MushroomHollow.UI.Hud;
 using MushroomHollow.UI.Menu;
 using TMPro;
 using UnityEditor;
@@ -27,6 +32,11 @@ namespace MushroomHollow.Editor.Network
         private const string ServicesPath = Root + "Resources/PF_Core_Services.prefab";
         private const string LobbyPrefabPath = Root + "Prefabs/Network/PF_Net_LobbyPlayer.prefab";
         private const string RoomStatePrefabPath = Root + "Prefabs/Network/PF_Net_RoomState.prefab";
+        private const string PingPrefabPath = Root + "Prefabs/Network/PF_Net_PingMarker.prefab";
+        private const string GhostMaterialPath = Root + "Art/Materials/M_Net_Ghost.mat";
+        private const string RingMaterialPath = Root + "Art/Materials/M_Net_TeamRing.mat";
+        private const string PlayerPrefab = Root + "Prefabs/Player/PF_Player_Base.prefab";
+        private const string DatabasePath = Root + "Resources/GameDatabase.asset";
         private const string StoneModel = Root + "Art/Models/Environment/SM_V_CommStone.fbx";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
         private const string VillageScene = Root + "Scenes/Village.unity";
@@ -40,6 +50,9 @@ namespace MushroomHollow.Editor.Network
 
         [MenuItem("Mushroom Hollow/Network/Build T17 (NetPlayer + Room State)")]
         public static void BuildT17Menu() => Debug.Log("[NetworkBuilder]\n" + BuildNetworkObjects());
+
+        [MenuItem("Mushroom Hollow/Network/Build T18 (Co-op Rules + Team HUD)")]
+        public static void BuildT18Menu() => Debug.Log("[NetworkBuilder]\n" + BuildCoopRules());
 
         [MenuItem("Mushroom Hollow/Network/Apply Photon App ID")]
         public static void ApplyAppIdMenu() => Debug.Log("[NetworkBuilder] " + ApplyAppId());
@@ -121,6 +134,103 @@ namespace MushroomHollow.Editor.Network
             AssetDatabase.SaveAssets();
             log.AppendLine("PF_Core_Services: NetSession (+ prefab ảnh chụp phòng) + LobbyPanel + RoomCodePanel");
             return log.ToString();
+        }
+
+        // ---------- T18: luật co-op ----------
+
+        /// <summary>
+        /// Vật liệu hồn ma + vòng màu đồng đội, prefab dấu ping, danh sách prefab đạn người chơi (dựng lại hình ảnh ở máy khác),
+        /// CoopLife + GhostLook trên PF_Player_Base, TeamHud trên PF_Core_Services.
+        /// </summary>
+        public static string BuildCoopRules()
+        {
+            var log = new System.Text.StringBuilder();
+            Material ghost = UnlitMaterial(GhostMaterialPath, new Color(0.55f, 0.85f, 1f, 0.35f), transparent: true);
+            Material ring = UnlitMaterial(RingMaterialPath, Color.white, transparent: false);
+            log.AppendLine($"Vật liệu {GhostMaterialPath}, {RingMaterialPath}");
+
+            GameObject ping = BuildPingPrefab(ring);
+            log.AppendLine("Prefab " + PingPrefabPath);
+
+            var projectiles = new System.Collections.Generic.List<GameObject>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { Root + "Prefabs" }))
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (go != null && go.GetComponent<Projectile>() != null) projectiles.Add(go);
+            }
+            projectiles.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
+            db.EditorSetupCoop(projectiles.ToArray(), ghost, ring, ping);
+            EditorUtility.SetDirty(db);
+            log.AppendLine($"GameDatabase: {projectiles.Count} prefab đạn người chơi ({string.Join(", ", projectiles.ConvertAll(x => x.name))})");
+
+            PatchPrefab(PlayerPrefab, root =>
+            {
+                if (root.GetComponent<GhostLook>() == null) root.AddComponent<GhostLook>();
+                if (root.GetComponent<CoopLife>() == null) root.AddComponent<CoopLife>();
+            });
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            PatchPrefab(ServicesPath, root =>
+            {
+                var t = root.GetComponent<TeamHud>() ?? root.AddComponent<TeamHud>();
+                B.Set(t, "_font", font);
+            });
+            AssetDatabase.SaveAssets();
+            log.AppendLine("PF_Player_Base: CoopLife + GhostLook; PF_Core_Services: TeamHud");
+            return log.ToString();
+        }
+
+        private static Material UnlitMaterial(string path, Color color, bool transparent)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetColor("_BaseColor", color);
+            if (transparent)
+            {
+                mat.SetFloat("_Surface", 1f);
+                mat.SetFloat("_Blend", 0f);
+                mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetFloat("_ZWrite", 0f);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                mat.SetOverrideTag("RenderType", "Transparent");
+            }
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static GameObject BuildPingPrefab(Material ring)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PingPrefabPath)!);
+            var root = new GameObject("PF_Net_PingMarker");
+            try
+            {
+                GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                disc.name = "Ring";
+                Object.DestroyImmediate(disc.GetComponent<Collider>());
+                disc.transform.SetParent(root.transform, false);
+                disc.transform.localScale = new Vector3(1.4f, 0.01f, 1.4f);
+                disc.GetComponent<MeshRenderer>().sharedMaterial = ring;
+                GameObject pin = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                pin.name = "Pin";
+                Object.DestroyImmediate(pin.GetComponent<Collider>());
+                pin.transform.SetParent(root.transform, false);
+                pin.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+                pin.transform.localScale = new Vector3(0.35f, 0.35f, 0.35f);
+                pin.GetComponent<MeshRenderer>().sharedMaterial = ring;
+                foreach (MeshRenderer mr in root.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var marker = root.AddComponent<PingMarker>();
+                B.Set(marker, "_bob", pin.transform);
+                PrefabUtility.SaveAsPrefabAsset(root, PingPrefabPath);
+            }
+            finally { Object.DestroyImmediate(root); }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(PingPrefabPath);
         }
 
         private static NetworkObject BuildNetworkPrefab(string path, params System.Type[] behaviours)

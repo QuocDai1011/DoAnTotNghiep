@@ -109,6 +109,8 @@ namespace MushroomHollow.Gameplay.Dungeon
 
         public void SetNeighbor(DoorMask direction, RoomInstance room) => _neighbors[direction] = room;
 
+        public RoomInstance NeighborAt(DoorMask direction) => _neighbors.TryGetValue(direction, out RoomInstance r) ? r : null;
+
         public DoorSocket SocketFor(DoorMask direction)
         {
             foreach (DoorSocket s in _sockets) if (s.Direction == direction) return s;

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using MushroomHollow.Gameplay.Combat;
+using MushroomHollow.Gameplay.Interaction;
+using MushroomHollow.Gameplay.Player;
 using UnityEngine;
 
 namespace MushroomHollow.Gameplay.Dungeon
@@ -21,6 +23,10 @@ namespace MushroomHollow.Gameplay.Dungeon
         private readonly HashSet<RoomInstance> _occupied = new();
         private readonly HashSet<RoomInstance> _shouldBeActive = new();
         private readonly Dictionary<Health, RoomInstance> _lastRoomOf = new();
+        private readonly HashSet<GameObject> _partyBlocked = new();
+
+        /// <summary>Bán kính vùng cửa (m) tính từ ô cửa: đứng trong đây = bỏ phiếu đi qua cửa (co-op).</summary>
+        public const float DoorZone = 2.2f;
 
         public RoomInstance Current { get; private set; }
         public IReadOnlyList<RoomInstance> Rooms => _rooms;
@@ -28,6 +34,7 @@ namespace MushroomHollow.Gameplay.Dungeon
         public void Bind(IEnumerable<RoomInstance> rooms, RoomInstance start)
         {
             _rooms.Clear();
+            _partyBlocked.Clear();
             _rooms.AddRange(rooms);
             _lastRoomOf.Clear();
             Current = start;
@@ -36,6 +43,7 @@ namespace MushroomHollow.Gameplay.Dungeon
 
         public void Clear()
         {
+            _partyBlocked.Clear();
             _rooms.Clear();
             _lastRoomOf.Clear();
             Current = null;
@@ -61,6 +69,73 @@ namespace MushroomHollow.Gameplay.Dungeon
             }
             if (_occupied.Count == 0 && Current != null) _occupied.Add(Current);
             RefreshActivation(force: false);
+        }
+
+        // ================= Luật cửa co-op (T18) =================
+
+        private void LateUpdate()
+        {
+            if (_rooms.Count == 0) return;
+            bool party = Village.PartySession.Active;
+            foreach (RoomInstance r in _rooms)
+            {
+                if (r == null || r.Sockets == null) continue;
+                foreach (DoorSocket s in r.Sockets)
+                {
+                    if (s == null || !s.IsUsed || s.Gate == null) continue;
+                    RoomInstance n = r.NeighborAt(s.Direction);
+                    // Co-op: cửa sang phòng chưa ai vào bị chặn; cả đội đi qua cùng lúc (PartyMove).
+                    bool block = party && n != null && !n.IsVisited;
+                    if (block) { if (!s.Gate.activeSelf) s.Gate.SetActive(true); _partyBlocked.Add(s.Gate); }
+                    else if (_partyBlocked.Remove(s.Gate)) s.Gate.SetActive(false);
+                }
+            }
+            if (party) RequestDoorVote();
+        }
+
+        private void RequestDoorVote()
+        {
+            Health local = CombatRegistry.LocalPlayer;
+            RoomInstance cur = Current;
+            if (local == null || local.IsDead || cur == null || cur.Node == null) return;
+            if (cur.HasCombat && !cur.IsCleared) return;
+            foreach (DoorSocket s in cur.Sockets)
+            {
+                if (s == null || !s.IsUsed) continue;
+                RoomInstance n = cur.NeighborAt(s.Direction);
+                if (n == null || n.IsVisited) continue;
+                Vector3 d = local.transform.position - s.Doorway;
+                d.y = 0f;
+                if (d.sqrMagnitude > DoorZone * DoorZone) continue;
+                PartyVote.Request(PartyVote.DoorCode(cur.Node.Id, s.Direction));
+                InteractPrompt.Request($"Cửa phòng mới · cả đội cùng đứng {PartyVote.TeamSeconds:0} s, hoặc một người đứng {PartyVote.SoloSeconds:0} s", 20);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Kéo cả đội qua cửa (mọi máy cùng gọi theo lệnh của Master): nhân vật cục bộ – kể cả đang gục / hồn ma –
+        /// được đặt vào phòng bên kia, ngay sau ô cửa.
+        /// </summary>
+        public bool PartyMove(int roomId, DoorMask dir)
+        {
+            RoomInstance from = null;
+            foreach (RoomInstance r in _rooms) if (r != null && r.Node != null && r.Node.Id == roomId) { from = r; break; }
+            RoomInstance to = from != null ? from.NeighborAt(dir) : null;
+            if (to == null) return false;
+            if (!to.gameObject.activeSelf) to.gameObject.SetActive(true);
+            DoorSocket entry = to.SocketFor(FloorManager.Opposite(dir));
+            Vector3 doorway = entry != null ? entry.Doorway : to.transform.position;
+            Vector3 inward = to.transform.position - doorway;
+            inward.y = 0f;
+            inward = inward.sqrMagnitude > 0.01f ? inward.normalized : Vector3.zero;
+            Vector3 target = doorway + inward * 2.5f;
+            target.y = to.transform.position.y + 0.05f;
+            Health local = CombatRegistry.LocalPlayer;
+            if (local != null && local.TryGetComponent(out PlayerController pc)) pc.Teleport(target);
+            Current = to;
+            to.NotifyEntered();
+            return true;
         }
 
         private RoomInstance FindRoom(Vector3 position)

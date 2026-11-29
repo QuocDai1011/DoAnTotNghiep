@@ -42,6 +42,7 @@ namespace MushroomHollow.Tests.PlayMode
         public IEnumerator SetUp()
         {
             MetaProgress.UseStore(new MemoryMetaStore());
+            NetSession.AutoSingle = false;
             Assert.IsNotNull(NetSession.Instance, "PF_Core_Services phải có NetSession (chạy menu Network/Build T16)");
             if (NetSession.Instance.Runner != null) yield return Wait(NetSession.Instance.Leave());
         }

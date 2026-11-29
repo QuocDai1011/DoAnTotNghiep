@@ -5,6 +5,8 @@ using MushroomHollow.Gameplay.Combat;
 using MushroomHollow.Gameplay.Dungeon;
 using MushroomHollow.Gameplay.Enemies;
 using MushroomHollow.Gameplay.Enemies.Boss;
+using MushroomHollow.Gameplay.Player;
+using MushroomHollow.Gameplay.Run;
 using UnityEngine;
 
 namespace MushroomHollow.Network
@@ -31,6 +33,9 @@ namespace MushroomHollow.Network
         [Networked, Capacity(Capacity)] public NetworkArray<EnemySnap> Enemies => default;
         [Networked, Capacity(RoomCapacity)] public NetworkArray<byte> Rooms => default;
         [Networked] public BossSnap Boss { get; set; }
+        /// <summary>Chẩn đoán luật cửa (Master ghi): số lượt đếm, người trong hầm, người đứng, số phiếu, phiếu lâu nhất (×10 s).</summary>
+        [Networked] public int RulesTicks { get; set; }
+        [Networked] public int VoteInfo { get; set; }
 
         // Master
         private readonly EnemyBrain[] _brains = new EnemyBrain[Capacity];
@@ -41,6 +46,11 @@ namespace MushroomHollow.Network
         private readonly byte[] _killers = new byte[Capacity];
         private readonly Dictionary<EnemyBrain, int> _slotOf = new();
         private byte _bossKiller;
+        // Luật cửa (T18): phiếu của từng người và lúc bắt đầu đứng ở cửa đó.
+        private readonly Dictionary<int, (int code, float since)> _votes = new();
+        private float _moveCooldownUntil;
+        private float _nextVoteLog;
+        private bool _defeatSent;
 
         // Máy khác
         private readonly EnemyBrain[] _puppets = new EnemyBrain[Capacity];
@@ -53,7 +63,9 @@ namespace MushroomHollow.Network
         // Chung
         private FloorManager _floor;
         private int _boundKey;
-        private SlimeKingBoss _boss;
+        private IBossController _boss;        // boss của tầng (Vua Slime / Nhện Pha Lê / Trái Tim Mốc)
+        private IPuppetBoss _puppetBoss;      // phần đồng bộ được của boss đó
+        private SlimeKingBoss _king;          // riêng Vua Slime: 3 slime con
         private BossEncounter _encounter;
         private bool _wasAuthority;
 
@@ -94,6 +106,8 @@ namespace MushroomHollow.Network
             _floor = f;
             _boundKey = key;
             _boss = null;
+            _puppetBoss = null;
+            _king = null;
             _encounter = null;
             foreach (RoomInstance room in f.Rooms)
             {
@@ -102,10 +116,14 @@ namespace MushroomHollow.Network
                 if (room.Encounter is BossEncounter be && be.Boss != null)
                 {
                     _encounter = be;
-                    _boss = be.Boss.gameObject.GetComponent<SlimeKingBoss>();
-                    if (_boss != null) _boss.SkillCue += OnBossCue;
+                    _boss = be.Boss;
+                    _puppetBoss = be.Boss.gameObject.GetComponent<IPuppetBoss>();
+                    _king = be.Boss.gameObject.GetComponent<SlimeKingBoss>();
+                    if (_puppetBoss != null) _puppetBoss.SkillCue += OnBossCue;
                 }
             }
+            _votes.Clear();
+            _defeatSent = false;
             if (HasStateAuthority)
             {
                 FloorKey = key;
@@ -123,10 +141,12 @@ namespace MushroomHollow.Network
             if (_floor != null && _floor.Rooms != null)
                 foreach (RoomInstance room in _floor.Rooms)
                     if (room != null && room.Spawner != null) room.Spawner.EnemyRegistered -= OnEnemyRegistered;
-            if (_boss != null) _boss.SkillCue -= OnBossCue;
+            if (_puppetBoss != null) _puppetBoss.SkillCue -= OnBossCue;
             _floor = null;
             _boundKey = 0;
             _boss = null;
+            _puppetBoss = null;
+            _king = null;
             _encounter = null;
         }
 
@@ -138,8 +158,8 @@ namespace MushroomHollow.Network
             {
                 if (room == null) continue;
                 if (room.Spawner != null) room.Spawner.IsPuppet = puppet;
-                if (room.Encounter is BossEncounter be && be.Boss != null && be.Boss.gameObject.TryGetComponent(out SlimeKingBoss sk))
-                    sk.SetPuppet(puppet);
+                if (room.Encounter is BossEncounter be && be.Boss != null && be.Boss.gameObject.TryGetComponent(out IPuppetBoss pb))
+                    pb.SetPuppet(puppet);
             }
         }
 
@@ -189,6 +209,15 @@ namespace MushroomHollow.Network
             CheckAuthorityChange();
             if (!EnsureFloor()) return;
 
+            // Quái sinh ngoài WaveSpawner (Trái Tim Mốc triệu hồi...): cũng gán ô để máy khác thấy.
+            IReadOnlyList<Health> enemies = CombatRegistry.Enemies;
+            for (int e = 0; e < enemies.Count; e++)
+            {
+                Health h = enemies[e];
+                if (h != null && !h.IsDead && h.TryGetComponent(out EnemyBrain eb) && !eb.IsPuppet && !_slotOf.ContainsKey(eb) && EnemyKinds.Of(eb) >= 0)
+                    OnEnemyRegistered(null, eb);
+            }
+
             for (int i = 0; i < Capacity; i++)
             {
                 EnemyBrain b = _brains[i];
@@ -234,27 +263,127 @@ namespace MushroomHollow.Network
                 if (Rooms[k] != v) Rooms.Set(k, v);
             }
 
-            if (_boss != null && _boss.IsActive)
+            UpdatePartyRules();
+
+            if (_boss != null && _puppetBoss != null && _boss.IsActive)
             {
                 var snap = new BossSnap
                 {
                     Active = true,
                     Dead = _boss.Health.IsDead,
-                    Merged = _boss.Merged,
+                    Merged = _puppetBoss.PhaseFlag,
                     Phase = (byte)_boss.Phase,
                     Killer = _bossKiller,
                     Hp = _boss.Health.Current,
                     MaxHp = _boss.Health.Max,
-                    Position = _boss.transform.position,
-                    Yaw = _boss.transform.eulerAngles.y,
+                    Position = _boss.gameObject.transform.position,
+                    Yaw = _boss.gameObject.transform.eulerAngles.y,
                 };
-                IReadOnlyList<SlimeKingFragment> fr = _boss.Fragments;
+                IReadOnlyList<SlimeKingFragment> fr = _king != null ? _king.Fragments : System.Array.Empty<SlimeKingFragment>();
                 if (fr.Count > 0) snap.Fragment0 = fr[0].transform.position;
                 if (fr.Count > 1) snap.Fragment1 = fr[1].transform.position;
                 if (fr.Count > 2) snap.Fragment2 = fr[2].transform.position;
                 Boss = snap;
             }
         }
+
+        // ---------- Luật co-op (T18), chỉ Master ----------
+
+        private void UpdatePartyRules()
+        {
+            if (Runner == null || Runner.GameMode != GameMode.Shared) return;
+            float now = Time.time;
+            int inDungeon = 0, standing = 0;
+            foreach (NetPlayer p in NetPlayer.All)
+            {
+                if (p == null || p.Object == null || !p.Object.IsValid || p.SceneKey != FloorKey) { if (p != null) _votes.Remove(p.PlayerId); continue; }
+                inDungeon++;
+                if (p.LifeState != LifeState.Alive) { _votes.Remove(p.PlayerId); continue; }
+                standing++;
+                int code = p.Vote;
+                if (code == 0) { _votes.Remove(p.PlayerId); continue; }
+                if (!_votes.TryGetValue(p.PlayerId, out var v) || v.code != code) _votes[p.PlayerId] = (code, now);
+            }
+            RulesTicks++;
+            float longest = 0f;
+            foreach (var kv in _votes) longest = Mathf.Max(longest, now - kv.Value.since);
+            VoteInfo = inDungeon * 100000 + standing * 10000 + _votes.Count * 1000 + Mathf.Min(999, Mathf.RoundToInt(longest * 10f));
+
+            // Cả đội không còn ai đứng (tất cả gục / hồn ma) → thua cho cả đội.
+            if (inDungeon > 0 && standing == 0)
+            {
+                if (!_defeatSent) { _defeatSent = true; RPC_TeamDefeated(FloorKey); }
+                return;
+            }
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if (_votes.Count > 0 && now >= _nextVoteLog)
+            {
+                _nextVoteLog = now + 2f;
+                var sb = new System.Text.StringBuilder();
+                foreach (NetPlayer p in NetPlayer.All)
+                    if (p != null && p.Object != null && p.Object.IsValid)
+                        sb.Append($" P{p.PlayerId}[key {p.SceneKey} life {p.LifeState} vote {p.Vote}]");
+                foreach (var kv in _votes) sb.Append($" vote P{kv.Key}={kv.Value.code} {now - kv.Value.since:0.0}s");
+                Debug.Log($"[NetRoomState] Phiếu: tầng {FloorKey}, trong hầm {inDungeon}, đứng {standing},{sb}");
+            }
+#endif
+            if (now < _moveCooldownUntil || _votes.Count == 0) return;
+
+            // Một người đứng ≥ 10 s, hoặc mọi người đang đứng cùng một cửa ≥ 2 s.
+            int chosen = 0;
+            foreach (var kv in _votes)
+                if (now - kv.Value.since >= PartyVote.SoloSeconds) { chosen = kv.Value.code; break; }
+            if (chosen == 0 && _votes.Count == standing)
+            {
+                int code = 0;
+                bool same = true, longEnough = true;
+                foreach (var kv in _votes)
+                {
+                    if (code == 0) code = kv.Value.code;
+                    else if (kv.Value.code != code) same = false;
+                    if (now - kv.Value.since < PartyVote.TeamSeconds) longEnough = false;
+                }
+                if (same && longEnough) chosen = code;
+            }
+            if (chosen == 0) return;
+            _votes.Clear();
+            _moveCooldownUntil = now + 2f;
+            RPC_PartyMove(chosen, FloorKey);
+        }
+
+        /// <summary>
+        /// Kéo cả đội qua cửa / xuống tầng (mọi máy, kể cả Master). <paramref name="floorKey"/>: tầng lệnh áp dụng – gửi kèm vì
+        /// Master có thể đã sang tầng mới (FloorKey mạng đổi) trước khi RPC tới máy khác.
+        /// </summary>
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RPC_PartyMove(int code, int floorKey)
+        {
+            Debug.Log($"[NetRoomState] Lệnh kéo đội {code} (tầng {floorKey}, máy này {NetScene.CurrentKey})");
+            if (floorKey != NetScene.CurrentKey) return;
+            LastPartyMove = code;
+            if (code == PartyVote.Portal)
+            {
+                EventBus.Publish(new FloorExitRequested());
+                return;
+            }
+            if (PartyVote.TryDecodeDoor(code, out int roomId, out DoorMask dir) && _floor != null && _floor.RoomManager != null)
+                _floor.RoomManager.PartyMove(roomId, dir);
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        public void RPC_TeamDefeated(int floorKey)
+        {
+            if (floorKey != NetScene.CurrentKey) return;
+            Debug.Log("[NetRoomState] Cả đội không còn ai đứng: thua.");
+            RunManager run = RunManager.Instance;
+            if (run != null && !run.HasEnded) run.End(victory: false);
+        }
+
+        /// <summary>Số cue chiêu boss máy này đã nhận để diễn lại (test).</summary>
+        public static int BossCuesReceived { get; private set; }
+
+        /// <summary>Lệnh kéo đội gần nhất (test).</summary>
+        public int LastPartyMove { get; private set; }
 
         // ---------- RPC tới Master ----------
 
@@ -287,7 +416,9 @@ namespace MushroomHollow.Network
         [Rpc(RpcSources.StateAuthority, RpcTargets.Proxies)]
         public void RPC_BossCue(byte id, Vector3 point, int seed)
         {
-            if (FloorKey == NetScene.CurrentKey && _boss != null && _boss.gameObject.activeInHierarchy) _boss.PuppetCue(id, point, seed);
+            if (FloorKey != NetScene.CurrentKey || _puppetBoss == null || !_boss.gameObject.activeInHierarchy) return;
+            BossCuesReceived++;
+            _puppetBoss.PuppetCue(id, point, seed);
         }
 
         // ================= Máy khác =================
@@ -424,14 +555,14 @@ namespace MushroomHollow.Network
 
         private void ApplyBoss(in BossSnap s, float dt)
         {
-            if (_boss == null || !s.Active) return;
+            if (_boss == null || _puppetBoss == null || !s.Active) return;
             if (!_boss.gameObject.activeInHierarchy)
             {
                 if (_encounter != null && !_encounter.IsCompleted) _encounter.BeginEncounter(); // Master đã vào trận: bắt đầu theo
                 return;
             }
-            if (!_boss.IsPuppet) _boss.SetPuppet(true);
-            Transform t = _boss.transform;
+            if (!_puppetBoss.IsPuppet) _puppetBoss.SetPuppet(true);
+            Transform t = _boss.gameObject.transform;
             if ((t.position - s.Position).sqrMagnitude > SnapDistance * SnapDistance) t.position = s.Position;
             else t.position = Vector3.Lerp(t.position, s.Position, 1f - Mathf.Exp(-Lerp * dt));
             t.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(0f, s.Yaw, 0f), 1f - Mathf.Exp(-Lerp * dt));
@@ -446,8 +577,9 @@ namespace MushroomHollow.Network
             int hp = s.Hp;
             if (Time.time - _bossPredictedAt < PredictWindow) hp = Mathf.Min(hp, _boss.Health.Current);
             _boss.Health.SetNetworkHealth(hp, s.MaxHp);
-            _boss.PuppetPhase(s.Phase, s.Merged);
-            IReadOnlyList<SlimeKingFragment> fr = _boss.Fragments;
+            _puppetBoss.PuppetPhase(s.Phase, s.Merged);
+            if (_king == null) return;
+            IReadOnlyList<SlimeKingFragment> fr = _king.Fragments;
             for (int i = 0; i < fr.Count && i < 3; i++)
             {
                 if (fr[i] == null || !fr[i].gameObject.activeSelf) continue;

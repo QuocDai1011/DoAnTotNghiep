@@ -75,3 +75,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8068704ae46ef244d807a9ecc5545c18, type: 2}
   - {fileID: 11400000, guid: 162b7139a26967a4b889b77bcb99ef7f, type: 2}
   _telegraphCircle: {fileID: 3174106233188503932, guid: 6ad27be186c90f84c854f05a881677a2, type: 3}
+  _netProjectiles:
+  - {fileID: 6790091593363476816, guid: b34969b2dd146bd48be7310fed624d4e, type: 3}
+  - {fileID: 723854061084179764, guid: 0f2904cd0b8c7194f9079bfef9d03498, type: 3}
+  _ghostMaterial: {fileID: 2100000, guid: 529d57711155f214b80c2870d379c253, type: 2}
+  _teamRingMaterial: {fileID: 2100000, guid: 2797a7085dc4df241a5a5182be65e4cd, type: 2}
+  _pingMarker: {fileID: 5508442306821961257, guid: 8c7b936e9bcef2d4a9f9e204d29ad4ed, type: 3}

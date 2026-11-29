@@ -4,8 +4,10 @@ using System.Collections;
 using System.IO;
 using System.Threading.Tasks;
 using MushroomHollow.Core;
+using MushroomHollow.Gameplay.Combat;
 using MushroomHollow.Gameplay.Interaction;
 using MushroomHollow.Gameplay.Meta;
+using MushroomHollow.Gameplay.Player;
 using UnityEngine;
 
 namespace MushroomHollow.Network
@@ -15,7 +17,8 @@ namespace MushroomHollow.Network
     /// (dùng tiến trình trong bộ nhớ – không đụng khe lưu thật).
     /// <c>-mhJoin ABC234</c> vào phòng; <c>-mhHost -mhCodeFile đường_dẫn</c> tạo phòng, ghi mã ra file, tự Sẵn sàng và
     /// tự mở cổng hầm ngục khi có từ 2 người và mọi người đã Sẵn sàng; <c>-mhClass class.mage</c> chọn lớp;
-    /// <c>-mhReady</c> bật Sẵn sàng sau khi vào. Test Cloud T16/T17 dùng.
+    /// <c>-mhReady</c> bật Sẵn sàng sau khi vào; trong hầm ngục: <c>-mhBot</c> đứng bắn liên tục về phía trước,
+    /// <c>-mhDownSelf</c> tự gục 4 s sau khi vào (một lần). Test Cloud T16–T18 dùng.
     /// </summary>
     public sealed class NetDevArgs : MonoBehaviour
     {
@@ -32,6 +35,7 @@ namespace MushroomHollow.Network
             var runner = go.AddComponent<NetDevArgs>();
             string cls = Arg("-mhClass") ?? "class.mage";
             runner.StartCoroutine(host ? Host(Arg("-mhCodeFile"), cls) : Join(code, cls, Has("-mhReady")));
+            if (Has("-mhBot") || Has("-mhDownSelf")) runner.StartCoroutine(InDungeon(Has("-mhBot"), Has("-mhDownSelf")));
         }
 
         private static IEnumerator ToVillage(string cls)
@@ -82,6 +86,30 @@ namespace MushroomHollow.Network
             }
             Debug.Log("[NetDevArgs] Đủ người sẵn sàng → mở cổng hầm ngục.");
             s.RequestEnter();
+        }
+
+        /// <summary>Input giả: giữ nút đánh, ngắm thẳng phía trước (bot bắn cung).</summary>
+        private sealed class BotInput : IPlayerInputSource
+        {
+            public PlayerInputData Current => new() { AimDirection = Vector2.up, Held = PlayerButtons.Attack };
+        }
+
+        private static IEnumerator InDungeon(bool bot, bool downSelf)
+        {
+            while (NetScene.Floor == null || NetScene.Floor.Rooms.Count == 0 || CombatRegistry.LocalPlayer == null) yield return null;
+            Health me = CombatRegistry.LocalPlayer;
+            if (bot && me.TryGetComponent(out PlayerController pc))
+            {
+                if (me.TryGetComponent(out LocalInputProvider lip)) lip.enabled = false;
+                pc.SetInputSource(new BotInput());
+                Debug.Log("[NetDevArgs] Bot: giữ nút đánh.");
+            }
+            if (!downSelf) yield break;
+            yield return new WaitForSeconds(4f);
+            var info = DamageInfo.Simple(99999f, Team.Neutral);
+            info.Flags = DamageFlags.IgnoreInvulnerability | DamageFlags.IgnoreArmor;
+            me.ApplyDamage(info);
+            Debug.Log($"[NetDevArgs] Tự gục: chết={me.IsDead}");
         }
 
         private static string Arg(string name)

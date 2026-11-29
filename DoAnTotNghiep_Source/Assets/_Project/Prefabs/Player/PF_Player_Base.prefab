@@ -389,6 +389,8 @@ GameObject:
   - component: {fileID: 4322510966245849374}
   - component: {fileID: 7161062694298885979}
   - component: {fileID: 5383614979267508640}
+  - component: {fileID: 1653743204365314598}
+  - component: {fileID: 4459189783458699582}
   m_Layer: 6
   m_Name: PF_Player_Base
   m_TagString: Player
@@ -908,6 +910,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Player.PotionPouch
   _threshold: 0.3
   _healPercent: 0.4
+--- !u!114 &1653743204365314598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5508522709379809441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d87ade09ebd0ae34b9e8045cd2cbedbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Feedback.GhostLook
+--- !u!114 &4459189783458699582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5508522709379809441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d7a33d596536a24aba5c04859e70ea0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MushroomHollow.Gameplay::MushroomHollow.Gameplay.Player.CoopLife
 --- !u!1 &6379540964588143818
 GameObject:
   m_ObjectHideFlags: 0

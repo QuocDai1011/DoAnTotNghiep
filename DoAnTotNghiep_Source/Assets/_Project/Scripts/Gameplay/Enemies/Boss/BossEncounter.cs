@@ -93,6 +93,9 @@ namespace MushroomHollow.Gameplay.Enemies.Boss
                 _activateAt = -1f;
                 if (_boss == null) { Finish(); return; }
                 _boss.gameObject.SetActive(true);
+                // Co-op (T18): máu boss theo số người (Master quyết định; máy khác nhận máu qua ảnh chụp phòng).
+                if (NetGate.IsAuthority && EnemyScaling.PartySize > 1)
+                    _boss.Health.SetMaxHealth(Mathf.RoundToInt(_boss.Health.Max * EnemyScaling.PartyHealthFactor(EnemyScaling.PartySize)), refill: true);
                 _boss.Activate();
                 _boss.Health.Died += OnBossDied;
                 EventBus.Publish(new BossEngaged(_boss.Health, _boss.DisplayName, _boss.PhaseThresholds));

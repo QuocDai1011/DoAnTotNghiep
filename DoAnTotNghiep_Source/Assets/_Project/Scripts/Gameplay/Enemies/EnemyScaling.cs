@@ -19,9 +19,24 @@ namespace MushroomHollow.Gameplay.Enemies
             DamageMultiplier = Mathf.Max(0.1f, damage);
         }
 
-        public static int ScaleHealth(int baseHealth) => Mathf.Max(1, Mathf.RoundToInt(baseHealth * HealthMultiplier));
+        /// <summary>Số người chơi trong nhóm co-op (T18). Tầng Network cập nhật; chơi đơn = 1.</summary>
+        public static int PartySize { get; set; } = 1;
+
+        /// <summary>Hệ số máu theo số người (Lộ trình T18): ×1,0 / 1,7 / 2,3 / 2,9.</summary>
+        public static float PartyHealthFactor(int players) => players switch
+        {
+            <= 1 => 1f,
+            2 => 1.7f,
+            3 => 2.3f,
+            _ => 2.9f,
+        };
+
+        /// <summary>Mỗi người thêm vào nhóm: thêm 1 quái mỗi đợt.</summary>
+        public static int ExtraEnemiesPerWave => Mathf.Max(0, PartySize - 1);
+
+        public static int ScaleHealth(int baseHealth) => Mathf.Max(1, Mathf.RoundToInt(baseHealth * HealthMultiplier * PartyHealthFactor(PartySize)));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnEnterPlayMode() => Set(1f, 1f);
+        private static void ResetOnEnterPlayMode() { Set(1f, 1f); PartySize = 1; }
     }
 }

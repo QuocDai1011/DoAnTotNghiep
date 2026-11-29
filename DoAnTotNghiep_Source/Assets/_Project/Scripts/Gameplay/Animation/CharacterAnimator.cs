@@ -141,6 +141,14 @@ namespace MushroomHollow.Gameplay.Animation
             else ReturnToLocomotion();
         }
 
+        /// <summary>Hồn ma: đứng dậy đi lại dù Health vẫn ở trạng thái chết.</summary>
+        public void PlayGhost()
+        {
+            if (_animator == null) return;
+            _animator.SetFloat(ActionSpeedId, 1f);
+            _animator.CrossFadeInFixedTime(LocomotionState, _crossFade);
+        }
+
         public void ReturnToLocomotion()
         {
             if (_animator == null || (_health != null && _health.IsDead)) return;

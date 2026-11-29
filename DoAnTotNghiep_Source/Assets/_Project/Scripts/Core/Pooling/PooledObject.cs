@@ -13,6 +13,9 @@ namespace MushroomHollow.Core
 
         internal PrefabPool Owner { get; set; }
 
+        /// <summary>Prefab gốc của object (co-op T18: gửi "loại đạn" cho máy khác dựng lại hình ảnh).</summary>
+        public GameObject SourcePrefab => Owner != null ? Owner.Prefab : null;
+
         /// <summary>True khi object đang nằm trong pool (đã trả về, đang tắt).</summary>
         public bool IsInPool { get; internal set; }
 
