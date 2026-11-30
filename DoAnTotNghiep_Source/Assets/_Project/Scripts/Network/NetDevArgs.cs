@@ -17,7 +17,7 @@ namespace MushroomHollow.Network
     /// (dùng tiến trình trong bộ nhớ – không đụng khe lưu thật).
     /// <c>-mhJoin ABC234</c> vào phòng; <c>-mhHost -mhCodeFile đường_dẫn</c> tạo phòng, ghi mã ra file, tự Sẵn sàng và
     /// tự mở cổng hầm ngục khi có từ 2 người và mọi người đã Sẵn sàng; <c>-mhClass class.mage</c> chọn lớp;
-    /// <c>-mhReady</c> bật Sẵn sàng sau khi vào; trong hầm ngục: <c>-mhBot</c> đứng bắn liên tục về phía trước,
+    /// <c>-mhReady</c> bật Sẵn sàng sau khi vào; <c>-mhPlayers 4</c> chủ phòng chờ đủ 4 người mới mở cổng; trong hầm ngục: <c>-mhBot</c> đứng bắn liên tục về phía trước,
     /// <c>-mhDownSelf</c> tự gục 4 s sau khi vào (một lần). Test Cloud T16–T18 dùng.
     /// </summary>
     public sealed class NetDevArgs : MonoBehaviour
@@ -34,7 +34,8 @@ namespace MushroomHollow.Network
             DontDestroyOnLoad(go);
             var runner = go.AddComponent<NetDevArgs>();
             string cls = Arg("-mhClass") ?? "class.mage";
-            runner.StartCoroutine(host ? Host(Arg("-mhCodeFile"), cls) : Join(code, cls, Has("-mhReady")));
+            int players = int.TryParse(Arg("-mhPlayers"), out int n) ? Mathf.Clamp(n, 2, NetSession.MaxPlayers) : 2;
+            runner.StartCoroutine(host ? Host(Arg("-mhCodeFile"), cls, players) : Join(code, cls, Has("-mhReady")));
             if (Has("-mhBot") || Has("-mhDownSelf")) runner.StartCoroutine(InDungeon(Has("-mhBot"), Has("-mhDownSelf")));
         }
 
@@ -66,7 +67,7 @@ namespace MushroomHollow.Network
             NetSession.Instance.ToggleReady();
         }
 
-        private static IEnumerator Host(string codeFile, string cls)
+        private static IEnumerator Host(string codeFile, string cls, int players)
         {
             yield return ToVillage(cls);
             NetSession s = NetSession.Instance;
@@ -81,7 +82,7 @@ namespace MushroomHollow.Network
             while (true)
             {
                 s.ReadyCount(out int total);
-                if (total >= 2 && s.CanEnter) break;
+                if (total >= players && s.CanEnter) break;
                 yield return new WaitForSeconds(0.25f);
             }
             Debug.Log("[NetDevArgs] Đủ người sẵn sàng → mở cổng hầm ngục.");

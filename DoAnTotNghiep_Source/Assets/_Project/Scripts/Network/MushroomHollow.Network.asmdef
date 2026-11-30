@@ -5,7 +5,8 @@
         "MushroomHollow.Data",
         "MushroomHollow.Core",
         "MushroomHollow.Gameplay",
-        "Fusion.Unity"
+        "Fusion.Unity",
+        "Photon.Realtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

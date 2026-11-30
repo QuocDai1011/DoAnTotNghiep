@@ -52,5 +52,13 @@ namespace MushroomHollow.Tests.EditMode
             Assert.AreEqual(12345, RunLaunch.ConsumeSeed());
             Assert.AreEqual(0, RunLaunch.ConsumeSeed(), "run sau (chơi lại) phải tự chọn seed mới");
         }
+
+        [Test]
+        public void RunLaunch_PendingFloor_ForRejoin_IsConsumedOnce()
+        {
+            RunLaunch.PendingFloor = 3;
+            Assert.AreEqual(3, RunLaunch.ConsumeFloor(), "vào lại giữa run: xuống thẳng tầng của nhóm");
+            Assert.AreEqual(0, RunLaunch.ConsumeFloor(), "run sau bắt đầu từ tầng đầu");
+        }
     }
 }

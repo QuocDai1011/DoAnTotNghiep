@@ -35,6 +35,11 @@ namespace MushroomHollow.Network
         [Networked] public BossSnap Boss { get; set; }
         /// <summary>Chẩn đoán luật cửa (Master ghi): số lượt đếm, người trong hầm, người đứng, số phiếu, phiếu lâu nhất (×10 s).</summary>
         [Networked] public int RulesTicks { get; set; }
+        /// <summary>Run đang chơi (T19: người vào lại giữa run dựng đúng bản đồ, đúng tầng).</summary>
+        [Networked] public int RunSeed { get; set; }
+        [Networked] public int FloorNo { get; set; }
+        /// <summary>Bit i = phòng thứ i của tầng đã có người vào (người vào lại không bị luật cửa chặn ở các phòng này).</summary>
+        [Networked] public long VisitedMask { get; set; }
         [Networked] public int VoteInfo { get; set; }
 
         // Master
@@ -256,6 +261,11 @@ namespace MushroomHollow.Network
             }
 
             IReadOnlyList<RoomInstance> rooms = _floor.Rooms;
+            if (_floor.Run != null && RunSeed != _floor.Run.RunSeed) RunSeed = _floor.Run.RunSeed;
+            if (FloorNo != _floor.Floor) FloorNo = _floor.Floor;
+            long visited = 0;
+            for (int k = 0; k < rooms.Count && k < 64; k++) if (rooms[k] != null && rooms[k].IsVisited) visited |= 1L << k;
+            if (VisitedMask != visited) VisitedMask = visited;
             for (int k = 0; k < RoomCapacity; k++)
             {
                 WaveSpawner sp = k < rooms.Count && rooms[k] != null ? rooms[k].Spawner : null;
@@ -479,6 +489,9 @@ namespace MushroomHollow.Network
             for (int i = 0; i < Capacity; i++) ApplySlot(i, Enemies[i], dt);
 
             IReadOnlyList<RoomInstance> rooms = _floor.Rooms;
+            long mask = VisitedMask;
+            for (int k = 0; k < rooms.Count && k < 64; k++)
+                if ((mask & (1L << k)) != 0 && rooms[k] != null && !rooms[k].IsVisited) rooms[k].MarkVisitedQuiet();
             for (int k = 0; k < RoomCapacity && k < rooms.Count; k++)
             {
                 WaveSpawner sp = rooms[k] != null ? rooms[k].Spawner : null;

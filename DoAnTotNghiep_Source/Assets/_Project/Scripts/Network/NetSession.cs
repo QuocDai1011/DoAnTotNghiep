@@ -4,6 +4,7 @@ using Fusion;
 using MushroomHollow.Core;
 using MushroomHollow.Gameplay.Combat;
 using MushroomHollow.Gameplay.Dungeon;
+using MushroomHollow.Gameplay.Run;
 using MushroomHollow.Gameplay.Village;
 using UnityEngine;
 
@@ -37,6 +38,36 @@ namespace MushroomHollow.Network
 
         /// <summary>Lỗi tạo/vào phòng gần nhất (Đá Liên Lạc hiện lại), rỗng khi vào phòng thành công.</summary>
         public string LastError { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// Giả lập độ trễ (ms, mỗi chiều) cho kết nối Photon Cloud của máy này – kiểm thử T19 "độ trễ 150 ms".
+        /// Ở Shared Mode, Network Conditions của Fusion không tác động lên kết nối Cloud, nên dùng bộ giả lập của Photon Realtime.
+        /// </summary>
+        public static int SimulatedLagMs { get; set; }
+
+        /// <summary>Mã phòng vừa rời / rớt mạng (T19): Đá Liên Lạc gợi ý "Vào lại phòng".</summary>
+        public string RejoinCode { get; private set; } = string.Empty;
+
+        /// <summary>Vừa vào lại giữa run: chờ dựng tầng rồi đặt nhân vật cạnh đồng đội.</summary>
+        public bool RejoinInProgress => _teleportToTeam;
+
+        private float _rejoinWatchUntil;
+        private bool _teleportToTeam;
+        private float _teleportGiveUpAt;
+        private float _nextStatsAt;
+        private Photon.Realtime.RealtimeClient _simClient;
+
+        private static void ApplyLagSimulation(Photon.Realtime.RealtimeClient client)
+        {
+            var peer = client.LoadBalancingPeer;
+            if (peer == null) return;
+            peer.NetworkSimulationSettings.IncomingLag = SimulatedLagMs;
+            peer.NetworkSimulationSettings.OutgoingLag = SimulatedLagMs;
+            peer.IsSimulationEnabled = SimulatedLagMs > 0;
+        }
+
+        /// <summary>RTT (ms) do Photon peer đo – gồm cả độ trễ giả lập; -1 nếu không dùng client tự tạo.</summary>
+        public int PeerRttMs => _simClient != null && _simClient.LoadBalancingPeer != null ? _simClient.LoadBalancingPeer.RoundTripTime : -1;
 
         public static NetSession Instance { get; private set; }
 
@@ -96,14 +127,64 @@ namespace MushroomHollow.Network
             if (_runner == null || !_runner.IsRunning)
             {
                 bool wasShared = !string.IsNullOrEmpty(Code);
+                if (wasShared) RejoinCode = Code;
                 Cleanup();
-                SetStatus(wasShared ? NetStatus.Failed : NetStatus.Offline, wasShared ? "Mất kết nối với phòng co-op." : string.Empty);
-                if (wasShared) LastError = Message;
+                if (!wasShared) { SetStatus(NetStatus.Offline, string.Empty); return; }
+                // T19 + quyết định 10: khách rớt mạng giữa run → run kết thúc như gục ngã (giữ 60% Bào Tử), vào lại bằng mã.
+                RunManager run = RunManager.Instance;
+                bool inRun = gm != null && (gm.State == GameState.Run || gm.State == GameState.Paused) && run != null && !run.HasEnded;
+                if (inRun) run.End(victory: false);
+                SetStatus(NetStatus.Failed, inRun
+                    ? $"Mất kết nối với phòng {RejoinCode}: run kết thúc, giữ 60% Bào Tử. Vào lại ở Đá Liên Lạc."
+                    : $"Mất kết nối với phòng {RejoinCode}.");
+                LastError = Message;
                 return;
             }
             // Về menu chính thì rời phòng.
             if (gm != null && gm.State == GameState.MainMenu) { _ = Leave(); return; }
             UpdateRoomState(gm);
+            if (_runner.GameMode == GameMode.Shared)
+            {
+                UpdateRejoin(gm);
+                if (Time.unscaledTime >= _nextStatsAt) { _nextStatsAt = Time.unscaledTime + 1f; NetStats.Sample(_simClient?.LoadBalancingPeer); }
+            }
+        }
+
+        /// <summary>
+        /// T19: vừa vào phòng mà nhóm đang ở hầm ngục (có ảnh chụp phòng của Master) → xuống thẳng tầng hiện tại cùng seed,
+        /// rồi đặt nhân vật cạnh đồng đội.
+        /// </summary>
+        private void UpdateRejoin(GameManager gm)
+        {
+            float now = Time.unscaledTime;
+            if (_rejoinWatchUntil > now && gm != null && gm.State == GameState.Hub && !gm.IsTransitioning)
+            {
+                NetRoomState rs = NetRoomState.Current;
+                if (rs != null && rs.Object != null && rs.Object.IsValid && !rs.Object.HasStateAuthority && rs.RunSeed != 0 && rs.FloorNo > 0)
+                {
+                    _rejoinWatchUntil = 0f;
+                    RunLaunch.PendingSeed = rs.RunSeed;
+                    RunLaunch.PendingFloor = rs.FloorNo;
+                    _teleportToTeam = true;
+                    _teleportGiveUpAt = now + 30f;
+                    SetStatus(NetStatus.InRoom, $"Nhóm đang ở Tầng {rs.FloorNo}: vào lại hầm ngục...");
+                    Debug.Log($"[NetSession] Vào lại giữa run: seed {rs.RunSeed}, tầng {rs.FloorNo}");
+                    DungeonGate.EnterDungeon();
+                }
+            }
+            if (!_teleportToTeam) return;
+            if (now > _teleportGiveUpAt) { _teleportToTeam = false; return; }
+            Health me = CombatRegistry.LocalPlayer;
+            if (me == null || NetScene.Floor == null || NetScene.Floor.Rooms.Count == 0) return;
+            foreach (NetPlayer p in NetPlayer.All)
+            {
+                if (p == null || p.IsLocal || p.Proxy == null || p.SceneKey != NetScene.CurrentKey) continue;
+                Vector3 target = p.Proxy.transform.position + p.Proxy.transform.right * 1.5f;
+                if (me.TryGetComponent(out Gameplay.Player.PlayerController pc)) pc.Teleport(target);
+                _teleportToTeam = false;
+                Debug.Log($"[NetSession] Đã đặt nhân vật cạnh P{p.PlayerId}");
+                break;
+            }
         }
 
         /// <summary>Master: có ảnh chụp phòng khi đang ở hầm ngục, hủy khi rời hầm ngục.</summary>
@@ -142,6 +223,7 @@ namespace MushroomHollow.Network
             try { await r.Shutdown(); }
             catch (Exception e) { Debug.LogWarning("[NetSession] Shutdown: " + e.Message); }
             bool wasShared = r.GameMode == GameMode.Shared;
+            if (wasShared) RejoinCode = Code;
             Cleanup(r);
             _busy = false;
             SetStatus(NetStatus.Offline, wasShared ? "Đã rời phòng." : Message);
@@ -164,14 +246,28 @@ namespace MushroomHollow.Network
             StartGameResult result;
             try
             {
-                result = await _runner.StartGame(new StartGameArgs
+                var args = new StartGameArgs
                 {
                     GameMode = mode,
                     SessionName = session,
                     PlayerCount = MaxPlayers,
                     SceneManager = scenes,
                     EnableClientSessionCreation = create, // "Vào phòng" không được tự tạo phòng mới khi gõ sai mã
-                });
+                };
+                _simClient = null;
+                if (shared)
+                {
+                    // Tự tạo client Photon để đo lưu lượng (BytesIn/Out) và giả lập độ trễ khi kiểm thử (T19).
+                    var client = new Photon.Realtime.RealtimeClient(Photon.Client.ConnectionProtocol.Udp);
+                    if (SimulatedLagMs > 0)
+                    {
+                        ApplyLagSimulation(client);
+                        Debug.Log($"[NetSession] Giả lập độ trễ {SimulatedLagMs} ms mỗi chiều");
+                    }
+                    args.RealtimeClient = client;
+                    _simClient = client;
+                }
+                result = await _runner.StartGame(args);
             }
             catch (Exception e)
             {
@@ -200,10 +296,17 @@ namespace MushroomHollow.Network
             }
 
             Code = mode == GameMode.Shared ? session : string.Empty;
+            if (_simClient != null && SimulatedLagMs > 0) ApplyLagSimulation(_simClient); // bật lại sau khi đã vào Game Server (lúc đổi server cờ bị đặt lại)
             if (_lobbyPlayerPrefab != null) _runner.Spawn(_lobbyPlayerPrefab, inputAuthority: _runner.LocalPlayer);
             else Debug.LogWarning("[NetSession] Chưa gán prefab LobbyPlayer (chạy menu Mushroom Hollow/Network/Build T16).");
             _busy = false;
-            if (shared) LastError = string.Empty;
+            if (shared)
+            {
+                LastError = string.Empty;
+                RejoinCode = string.Empty;
+                _rejoinWatchUntil = Time.unscaledTime + 10f; // nhóm đang trong hầm ngục thì vào lại run (T19)
+                NetStats.Reset();
+            }
             SetStatus(NetStatus.InRoom, shared ? $"Đã vào phòng {session}." : Message);
             return true;
         }

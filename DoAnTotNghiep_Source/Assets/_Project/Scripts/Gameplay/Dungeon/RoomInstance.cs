@@ -126,6 +126,12 @@ namespace MushroomHollow.Gameplay.Dungeon
         }
 
         /// <summary>RoomManager gọi khi người chơi bước vào phòng.</summary>
+        /// <summary>
+        /// Đánh dấu đã có người vào mà không chạy sự kiện vào phòng (co-op T19: người vào lại giữa run nhận danh sách
+        /// phòng nhóm đã đi qua từ Master, để luật cửa không chặn các phòng đó).
+        /// </summary>
+        public void MarkVisitedQuiet() => _entered = true;
+
         public void NotifyEntered()
         {
             if (_entered) return;

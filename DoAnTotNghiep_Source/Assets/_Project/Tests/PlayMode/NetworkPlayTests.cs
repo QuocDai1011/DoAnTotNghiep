@@ -142,6 +142,10 @@ namespace MushroomHollow.Tests.PlayMode
             Assume.That(System.IO.File.Exists(exe), "Chưa có bản build Development ở Builds/T16Dev");
             NetSession s = NetSession.Instance;
             MetaProgress.SelectedClassId = "class.swordsman";
+            // Editor (chủ phòng) phải ở làng: nếu còn trong hầm ngục từ test trước, máy kia sẽ "vào lại giữa run" (T19) thay vì chờ lệnh mở cổng.
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Village");
+            float until = Time.realtimeSinceStartup + 20f;
+            while ((GameManager.Instance == null || GameManager.Instance.State != GameState.Hub || GameManager.Instance.IsTransitioning) && Time.realtimeSinceStartup < until) yield return null;
             Task<bool> create = s.CreateRoom();
             yield return Wait(create, 30f);
             Assert.IsTrue(create.Result, s.Message);

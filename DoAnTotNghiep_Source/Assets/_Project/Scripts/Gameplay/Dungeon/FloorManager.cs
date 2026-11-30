@@ -92,13 +92,16 @@ namespace MushroomHollow.Gameplay.Dungeon
         {
             if (!_buildOnStart) return;
             int pending = RunLaunch.ConsumeSeed(); // co-op: seed chung do chủ phòng gửi (T16)
-            StartRun(_runSeed != 0 ? _runSeed : pending);
+            int floor = RunLaunch.ConsumeFloor();  // co-op: vào lại giữa run → tầng hiện tại của nhóm (T19)
+            StartRun(_runSeed != 0 ? _runSeed : pending, floor);
         }
 
-        public void StartRun(int runSeed)
+        public void StartRun(int runSeed) => StartRun(runSeed, 0);
+
+        public void StartRun(int runSeed, int startFloor)
         {
             Run = runSeed != 0 ? new RunContext(runSeed) : RunContext.CreateRandom();
-            Build(_startFloor);
+            Build(startFloor > 0 ? startFloor : _startFloor);
         }
 
         public void SetPlayer(PlayerController player) => _player = player;

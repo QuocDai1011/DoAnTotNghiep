@@ -52,6 +52,12 @@ namespace MushroomHollow.Network
             }
             else
             {
+                if (!string.IsNullOrEmpty(s.RejoinCode))
+                {
+                    string code = s.RejoinCode;
+                    options.Add(new ChoiceOption("Vào lại phòng", code, "Vào lại phòng vừa rời. Nếu nhóm đang ở hầm ngục, bạn xuống thẳng tầng hiện tại, đứng cạnh đồng đội.", StoneColor));
+                    actions.Add(() => _ = s.JoinRoom(code));
+                }
                 options.Add(new ChoiceOption("Tạo phòng", "Co-op", $"Mở phòng mới và nhận mã {RoomCode.Length} ký tự để bạn bè vào cùng (tối đa {NetSession.MaxPlayers} người).", StoneColor));
                 actions.Add(() => _ = s.CreateRoom());
                 options.Add(new ChoiceOption("Vào phòng", "Nhập mã", "Gõ mã phòng bạn bè đọc cho bạn.", StoneColor));
